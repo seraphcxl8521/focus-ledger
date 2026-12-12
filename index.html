@@ -1416,7 +1416,10 @@
     }
 
     html[data-immersive="true"] {
-      --ring-size: clamp(216px, min(74vw, 66dvh), 520px);
+      /* Fill the screen; 44px keeps the bottom hint clear of the ring. */
+      --ring-size: clamp(216px,
+        min(calc(100vw - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))),
+            calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom)) - 44px)), 1200px);
       --scene-size: calc(var(--ring-size) * 0.891);
       overflow: hidden;
     }
@@ -1449,10 +1452,36 @@
       padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
 
-    html[data-immersive="true"] #card-pomodoro .card-header,
     html[data-immersive="true"] #card-pomodoro .pomo-controls,
     html[data-immersive="true"] #card-pomodoro .card-footer {
       display: none;
+    }
+
+    html[data-immersive="true"] #card-pomodoro .card-header {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      /* Reserve room for the palette/theme/exit cluster on the right. */
+      right: calc(max(16px, env(safe-area-inset-right)) + 210px);
+      margin: 0;
+      z-index: 95;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .immersive-top-right {
+      display: none;
+    }
+
+    html[data-immersive="true"] .immersive-top-right {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: calc(max(16px, env(safe-area-inset-right)) + 100px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 95;
     }
 
     html[data-immersive="true"] .pomo-center {
@@ -1464,11 +1493,11 @@
     }
 
     html[data-immersive="true"] #timer-display {
-      font-size: clamp(48px, calc(var(--ring-size) * 0.175), 92px);
+      font-size: clamp(48px, calc(var(--ring-size) * 0.175), 240px);
     }
 
     html[data-immersive="true"] #timer-status {
-      font-size: clamp(14px, calc(var(--ring-size) * 0.042), 20px);
+      font-size: clamp(14px, calc(var(--ring-size) * 0.042), 48px);
     }
 
     html[data-immersive="true"] .immersive-exit-btn {
@@ -1575,6 +1604,13 @@
           <span aria-hidden="true">✕</span>
           <span>退出全屏</span>
         </button>
+        <div class="immersive-top-right">
+          <button id="btn-palette-immersive" class="top-btn" type="button" title="切换自然主题">
+            <span class="palette-dot" aria-hidden="true"></span>
+            <span id="palette-label-immersive">火焰</span>
+          </button>
+          <button id="btn-theme-immersive" class="top-btn icon-only" type="button" title="切换明暗基底" aria-label="切换明暗基底">◐</button>
+        </div>
         <div class="immersive-hint" aria-hidden="true">Space 开始/暂停 · Esc 退出</div>
       </section>
 
@@ -3473,7 +3509,9 @@
     function formatMinutes(min) { return `${min}m`; }
 
     function renderHeader(state) {
-      $('palette-label').textContent = THEMES[state.ui.palette].label;
+      const paletteLabel = THEMES[state.ui.palette].label;
+      $('palette-label').textContent = paletteLabel;
+      $('palette-label-immersive').textContent = paletteLabel;
     }
 
     function renderPomodoro(state, timer) {
@@ -3827,6 +3865,8 @@
       document.addEventListener('keydown', unlockAudioOnce, { capture: true, passive: true });
 
       $('btn-palette').addEventListener('click', () => store.cyclePalette());
+      $('btn-palette-immersive').addEventListener('click', e => { store.cyclePalette(); e.currentTarget.blur(); });
+      $('btn-theme-immersive').addEventListener('click', e => { store.toggleTheme(); e.currentTarget.blur(); });
       $('btn-theme').addEventListener('click', () => store.toggleTheme());
       $('btn-settings').addEventListener('click', () => {
         renderSettings(store.getState());
