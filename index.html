@@ -1358,6 +1358,163 @@
         opacity: 0.65;
       }
     }
+
+    /* Immersive Focus Mode & Sound Preview Controls */
+    .btn-immersive-enter {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-immersive-enter:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .immersive-exit-btn,
+    .immersive-hint {
+      display: none;
+    }
+
+    .setting-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-outline.btn-sm {
+      height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline:disabled:hover {
+      background: var(--bg-subtle);
+    }
+
+    :fullscreen::backdrop,
+    :-webkit-full-screen::backdrop {
+      background: var(--bg-page);
+    }
+
+    html[data-immersive="true"] {
+      --ring-size: clamp(216px, min(74vw, 66dvh), 520px);
+      --scene-size: calc(var(--ring-size) * 0.891);
+      overflow: hidden;
+    }
+
+    html[data-immersive="true"] body {
+      overflow: hidden;
+    }
+
+    html[data-immersive="true"] .topbar,
+    html[data-immersive="true"] #card-calendar,
+    html[data-immersive="true"] #card-tasks,
+    html[data-immersive="true"] #card-ledger {
+      display: none;
+    }
+
+    html[data-immersive="true"] #card-pomodoro {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      max-height: none;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--bg-page);
+      z-index: 90;
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    html[data-immersive="true"] #card-pomodoro .card-header,
+    html[data-immersive="true"] #card-pomodoro .pomo-controls,
+    html[data-immersive="true"] #card-pomodoro .card-footer {
+      display: none;
+    }
+
+    html[data-immersive="true"] .pomo-center {
+      gap: 0;
+    }
+
+    html[data-immersive="true"] .ring-stage {
+      cursor: pointer;
+    }
+
+    html[data-immersive="true"] #timer-display {
+      font-size: clamp(48px, calc(var(--ring-size) * 0.175), 92px);
+    }
+
+    html[data-immersive="true"] #timer-status {
+      font-size: clamp(14px, calc(var(--ring-size) * 0.042), 20px);
+    }
+
+    html[data-immersive="true"] .immersive-exit-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      opacity: 0.45;
+      z-index: 92;
+      transition: opacity 0.18s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    html[data-immersive="true"] .immersive-exit-btn:hover,
+    html[data-immersive="true"] .immersive-exit-btn:focus-visible {
+      opacity: 0.95;
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    html[data-immersive="true"] .immersive-hint {
+      display: block;
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--text-secondary);
+      opacity: 0.42;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 91;
+    }
   </style>
 </head>
 <body>
@@ -1402,6 +1559,10 @@
           <div class="pomo-controls">
             <button id="btn-timer-toggle" class="btn-primary" type="button">开始</button>
             <button id="btn-timer-reset" class="btn-ghost-circle" type="button" title="重置计时 (R)" aria-label="重置计时">↺</button>
+            <button id="btn-immersive-enter" class="btn-immersive-enter" type="button" title="进入沉浸专注全屏" aria-label="进入沉浸专注全屏">
+              <span aria-hidden="true">⛶</span>
+              <span>沉浸专注</span>
+            </button>
           </div>
         </div>
 
@@ -1409,6 +1570,12 @@
           <div id="pomo-bound" class="bound-task"></div>
           <div id="pomo-today-stat" class="today-focus-stat tabular"></div>
         </div>
+
+        <button id="btn-immersive-exit" class="immersive-exit-btn" type="button" title="退出沉浸专注 (Esc)" aria-label="退出沉浸专注">
+          <span aria-hidden="true">✕</span>
+          <span>退出全屏</span>
+        </button>
+        <div class="immersive-hint" aria-hidden="true">Space 开始/暂停 · Esc 退出</div>
       </section>
 
       <!-- Top-Right: Calendar -->
@@ -1522,10 +1689,13 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <span class="setting-name">结束提示音</span>
-          <span class="setting-desc">倒计时归零时播放极轻单音提示</span>
+          <span class="setting-name">提示音</span>
+          <span class="setting-desc">开始计时与倒计时归零时播放柔和乐音</span>
         </div>
-        <button id="toggle-sound" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="开关结束提示音"></button>
+        <div class="setting-actions">
+          <button id="btn-sound-preview" class="btn-outline btn-sm" type="button" aria-label="试听开始与结束提示音">试听</button>
+          <button id="toggle-sound" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="开关提示音"></button>
+        </div>
       </div>
 
       <div class="setting-row">
@@ -1568,6 +1738,7 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="./sound.js"></script>
   <script type="module">
     // 1. Constants & pure utilities
     const STORAGE_KEY = 'focus_ledger_state_v1';
@@ -2120,6 +2291,14 @@
     }
 
     // 4. TimerEngine: endAt countdown, single rAF, outer fading ring, recovery, audio
+    function safeSound(method, ...args) {
+      try {
+        const fn = window.FocusSound && window.FocusSound[method];
+        if (typeof fn === 'function') return fn(...args);
+      } catch {}
+      return undefined;
+    }
+
     class TimerEngine {
       constructor(store, scene) {
         this.store = store;
@@ -2128,7 +2307,6 @@
         this.dueTimer = null;
         this.lastRafTs = 0;
         this.lastDisplaySec = null;
-        this.audioCtx = null;
         this.lastPreset = null;
         this.lastPhase = null;
         this.lastStatus = null;
@@ -2191,7 +2369,7 @@
         const w = size.w, h = size.h;
         ctx.clearRect(0, 0, w, h);
         const cx = w / 2, cy = h / 2;
-        const lineWidth = w >= 210 ? 4.5 : 4;
+        const lineWidth = w > 240 ? clampNumber(w * 0.0205, 4.5, 10) : (w >= 210 ? 4.5 : 4);
         const radius = Math.min(w, h) / 2 - lineWidth / 2 - 1.5;
         const start = -Math.PI / 2;
         ctx.lineCap = 'round';
@@ -2205,7 +2383,7 @@
         const accent = this.cssVar('--accent') || '#999';
         const glow = this.cssVar('--accent-glow') || accent;
         ctx.shadowColor = glow;
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = w > 240 ? clampNumber(w * 0.018, 4, 10) : 4;
         ctx.strokeStyle = accent;
         if (progress >= 0.999) {
           // The idle/reset state must be a truly full ring, without a faded seam.
@@ -2234,48 +2412,14 @@
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
       }
-      ensureAudio() {
-        try {
-          const AudioCtor = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtor) return null;
-          if (!this.audioCtx) this.audioCtx = new AudioCtor();
-          if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
-          return this.audioCtx;
-        } catch { return null; }
-      }
-      playChime() {
-        if (!this.store.getState().settings.soundEnabled) return;
-        const ctx = this.ensureAudio();
-        if (!ctx) return;
-        try {
-          const now = ctx.currentTime;
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.075, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
-          const osc = ctx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(587.33, now);
-          const harmonic = ctx.createOscillator();
-          harmonic.type = 'sine';
-          harmonic.frequency.setValueAtTime(1174.66, now);
-          const hgain = ctx.createGain();
-          hgain.gain.value = 0.18;
-          osc.connect(gain);
-          harmonic.connect(hgain);
-          hgain.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now); harmonic.start(now);
-          osc.stop(now + 0.72); harmonic.stop(now + 0.72);
-          osc.onended = () => { osc.disconnect(); harmonic.disconnect(); hgain.disconnect(); gain.disconnect(); };
-        } catch {}
-      }
       start() {
-        const p = this.store.getState().pomodoro;
+        const state = this.store.getState();
+        const p = state.pomodoro;
         if (p.status === 'running') return;
         const total = this.totalMs();
         const base = p.status === 'paused' ? Math.max(1, p.remainingMs) : total;
-        this.ensureAudio();
+        safeSound('unlock');
+        if (state.settings.soundEnabled) safeSound('playStart');
         this.store.setPomodoroState({ status: 'running', remainingMs: base, endAt: Date.now() + base });
         this.startLoop();
       }
@@ -2312,7 +2456,7 @@
         p.endAt = null;
         if (p.phase === 'focus') this.store.recordFocusSession(new Date(dueEndAt).toISOString());
         else this.store.commit(['pomodoro']);
-        if (!silent) this.playChime();
+        if (!silent && state.settings.soundEnabled) safeSound('playFinish', p.phase);
         this.drawOuterRing(0);
         this.syncDisplay(true);
       }
@@ -3526,7 +3670,11 @@
     }
 
     function renderSettings(state) {
-      $('toggle-sound').setAttribute('aria-checked', String(state.settings.soundEnabled));
+      const soundOn = state.settings.soundEnabled;
+      $('toggle-sound').setAttribute('aria-checked', String(soundOn));
+      const previewBtn = $('btn-sound-preview');
+      previewBtn.disabled = !soundOn;
+      previewBtn.title = soundOn ? '试听开始与结束提示音' : '开启提示音后可试听';
       $('toggle-animation').setAttribute('aria-checked', String(state.settings.ringAnimationEnabled));
     }
 
@@ -3575,10 +3723,109 @@
     }
 
     function isTypingTarget(target) {
-      return target && (target.closest('input, select, textarea, [contenteditable="true"]'));
+      if (!(target instanceof Element)) return false;
+      return target.isContentEditable || Boolean(target.closest('input, select, textarea, [contenteditable]'));
+    }
+
+    function createImmersiveController(timer, scene) {
+      let isImmersive = false;
+      let enteredNativeFullscreen = false;
+
+      const getFullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+      const syncCanvases = () => {
+        requestAnimationFrame(() => {
+          scene.resize();
+          timer.resizeOuter();
+        });
+      };
+      const blurActive = () => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      };
+
+      function enter() {
+        if (isImmersive) return;
+        blurActive();
+        isImmersive = true;
+        enteredNativeFullscreen = false;
+        document.documentElement.dataset.immersive = 'true';
+        syncCanvases();
+        try {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (typeof req === 'function') {
+            const ret = req.call(el);
+            if (ret && typeof ret.then === 'function') {
+              ret.then(() => {
+                if (isImmersive && getFullscreenElement()) enteredNativeFullscreen = true;
+              }).catch(() => {});
+            } else if (getFullscreenElement()) {
+              enteredNativeFullscreen = true;
+            }
+          }
+        } catch {}
+      }
+
+      function exit({ skipNativeExit = false } = {}) {
+        if (!isImmersive) return;
+        isImmersive = false;
+        enteredNativeFullscreen = false;
+        delete document.documentElement.dataset.immersive;
+        blurActive();
+        syncCanvases();
+        if (!skipNativeExit && getFullscreenElement()) {
+          try {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (typeof ex === 'function') {
+              const ret = ex.call(document);
+              if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+            }
+          } catch {}
+        }
+      }
+
+      const handleFullscreenChange = () => {
+        const fsEl = getFullscreenElement();
+        if (fsEl && isImmersive) {
+          enteredNativeFullscreen = true;
+        } else if (!fsEl && isImmersive && enteredNativeFullscreen) {
+          exit({ skipNativeExit: true });
+        }
+      };
+
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+      return {
+        enter,
+        exit,
+        isActive: () => isImmersive
+      };
+    }
+
+    function clearSoundPreview(ctx) {
+      if (ctx.previewTimerId !== null) {
+        clearTimeout(ctx.previewTimerId);
+        ctx.previewTimerId = null;
+      }
+    }
+
+    function closeSettingsModal(ctx) {
+      clearSoundPreview(ctx);
+      $('settings-modal').hidden = true;
     }
 
     function bindEvents(store, timer, scene, ctx) {
+      const immersive = ctx.immersive;
+      const unlockAudioOnce = () => {
+        safeSound('unlock');
+        document.removeEventListener('pointerdown', unlockAudioOnce, true);
+        document.removeEventListener('keydown', unlockAudioOnce, true);
+      };
+      document.addEventListener('pointerdown', unlockAudioOnce, { capture: true, passive: true });
+      document.addEventListener('keydown', unlockAudioOnce, { capture: true, passive: true });
+
       $('btn-palette').addEventListener('click', () => store.cyclePalette());
       $('btn-theme').addEventListener('click', () => store.toggleTheme());
       $('btn-settings').addEventListener('click', () => {
@@ -3586,9 +3833,9 @@
         resetClearButtons(ctx);
         $('settings-modal').hidden = false;
       });
-      $('btn-settings-close').addEventListener('click', () => { $('settings-modal').hidden = true; });
+      $('btn-settings-close').addEventListener('click', () => closeSettingsModal(ctx));
       $('settings-modal').addEventListener('click', e => {
-        if (e.target === $('settings-modal')) $('settings-modal').hidden = true;
+        if (e.target === $('settings-modal')) closeSettingsModal(ctx);
       });
 
       $('btn-preset').addEventListener('click', e => { store.cyclePreset(); e.currentTarget.blur(); });
@@ -3598,6 +3845,11 @@
       });
       $('btn-timer-toggle').addEventListener('click', e => { timer.toggle(); e.currentTarget.blur(); });
       $('btn-timer-reset').addEventListener('click', e => { timer.reset(); e.currentTarget.blur(); });
+      $('btn-immersive-enter').addEventListener('click', e => { e.currentTarget.blur(); immersive.enter(); });
+      $('btn-immersive-exit').addEventListener('click', e => { e.currentTarget.blur(); immersive.exit(); });
+      document.querySelector('#card-pomodoro .ring-stage').addEventListener('click', () => {
+        if (immersive.isActive()) timer.toggle();
+      });
       $('pomo-bound').addEventListener('click', e => {
         if (e.target.closest('[data-action="unbind-task"]')) store.bindTask(null);
       });
@@ -3742,8 +3994,26 @@
       });
 
       $('toggle-sound').addEventListener('click', () => {
-        const cur = store.getState().settings.soundEnabled;
-        store.setSetting('soundEnabled', !cur);
+        const next = !store.getState().settings.soundEnabled;
+        if (!next) clearSoundPreview(ctx);
+        store.setSetting('soundEnabled', next);
+      });
+      $('btn-sound-preview').addEventListener('click', () => {
+        const state = store.getState();
+        if (!state.settings.soundEnabled) return;
+        if (!window.FocusSound || !safeSound('unlock')) {
+          showToast('当前环境不支持提示音');
+          return;
+        }
+        clearSoundPreview(ctx);
+        safeSound('playStart');
+        const phase = state.pomodoro.phase;
+        ctx.previewTimerId = setTimeout(() => {
+          ctx.previewTimerId = null;
+          if (store.getState().settings.soundEnabled && !$('settings-modal').hidden) {
+            safeSound('playFinish', phase);
+          }
+        }, 650);
       });
       $('toggle-animation').addEventListener('click', () => {
         const cur = store.getState().settings.ringAnimationEnabled;
@@ -3798,15 +4068,35 @@
       });
 
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !$('settings-modal').hidden) {
-          $('settings-modal').hidden = true;
+        if (e.isComposing) return;
+
+        const modalOpen = !$('settings-modal').hidden;
+        if (e.key === 'Escape') {
+          if (modalOpen) {
+            closeSettingsModal(ctx);
+            return;
+          }
+          if (immersive.isActive()) {
+            e.preventDefault();
+            immersive.exit();
+            return;
+          }
           return;
         }
-        if (isTypingTarget(e.target) || !$('settings-modal').hidden) return;
-        if (e.key === ' ') {
+
+        if (modalOpen || isTypingTarget(e.target)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const isSpace = e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar';
+        if (isSpace) {
           e.preventDefault();
+          if (e.repeat) return;
           timer.toggle();
-        } else if (e.key === 'r' || e.key === 'R') {
+          return;
+        }
+
+        if (!immersive.isActive() && (e.key === 'r' || e.key === 'R')) {
+          if (e.repeat) return;
           e.preventDefault();
           timer.reset();
         }
@@ -3827,6 +4117,8 @@
       const ctx = {
         timer,
         scene,
+        immersive: createImmersiveController(timer, scene),
+        previewTimerId: null,
         editingTaskId: null,
         ledgerDraftType: 'expense',
         clearArmed: false,
