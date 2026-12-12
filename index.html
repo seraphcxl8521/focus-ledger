@@ -1583,7 +1583,7 @@
     const THEME_ORDER = ['fire', 'danxia', 'desert', 'forest', 'mist', 'deepblue', 'lavender'];
     const THEMES = {
       fire: { label: '火焰' }, danxia: { label: '丹霞' }, desert: { label: '沙海' },
-      forest: { label: '森林' }, mist: { label: '雾山' }, deepblue: { label: '深蓝' }, lavender: { label: '花田' }
+      forest: { label: '竹影' }, mist: { label: '雾山' }, deepblue: { label: '深蓝' }, lavender: { label: '花田' }
     };
     const CATEGORIES = {
       expense: ['餐饮', '交通', '日用', '购物', '居住', '娱乐', '其他'],
@@ -2431,24 +2431,24 @@
         dark: { sky1: '#381313', sky2: '#0B0608', flame1: '#8F1D16', flame2: '#F06B2C', flame3: '#FFE08A', spark: '#FFE3A0', ground: '#170A08' }
       },
       danxia: {
-        light: { sky1: '#F8B66E', sky2: '#D35E37', rock1: '#8E3425', rock2: '#B65332', rock3: '#D77A48', beam: '#FFE3A8' },
-        dark: { sky1: '#7A332E', sky2: '#25101A', rock1: '#4D1E24', rock2: '#743026', rock3: '#A85334', beam: '#EAA66E' }
+        light: { sky1: '#F8B66E', sky2: '#D35E37', horizonGlow: '#FF9A4A', sun: '#FFF6D6', sunHalo: '#FFB45A', cloud: '#C94B2B', cloudLit: '#FFE3A0', rock1: '#8E3425', rock2: '#B65332', rock3: '#D77A48', strata: '#E89B62', rim: '#FFE4A3', shadow: '#5B1A26', beam: '#FFF0C2', mote: '#FFF3C8', isDark: false },
+        dark: { sky1: '#7A332E', sky2: '#25101A', horizonGlow: '#D95B38', sun: '#FFE2A8', sunHalo: '#E8723E', cloud: '#8E3334', cloudLit: '#F5A568', rock1: '#4D1E24', rock2: '#743026', rock3: '#A85334', strata: '#C97246', rim: '#FFC882', shadow: '#160612', beam: '#FFCA82', mote: '#FFD998', isDark: true }
       },
       desert: {
-        light: { sky1: '#F7DB93', sky2: '#D7A84D', sand1: '#B9822F', sand2: '#D9AA4E', sand3: '#F0CC7B', line: '#FFF0B8' },
-        dark: { sky1: '#8A642C', sky2: '#35210F', sand1: '#5C3917', sand2: '#92651F', sand3: '#C39235', line: '#E7C66E' }
+        light: { sky1: '#F7DB93', sky2: '#D7A84D', sand1: '#B9822F', sand2: '#D9AA4E', sand3: '#F0CC7B', line: '#FFF0B8', camel: '#4C2D12', camelRim: '#FFE6A8', camelShadow: '#85561C' },
+        dark: { sky1: '#8A642C', sky2: '#35210F', sand1: '#5C3917', sand2: '#92651F', sand3: '#C39235', line: '#E7C66E', camel: '#1D0F06', camelRim: '#E8C56E', camelShadow: '#2E1908' }
       },
       forest: {
         light: { sky1: '#C9E2BC', sky2: '#689B70', bamboo1: '#315F3D', bamboo2: '#4D8650', bamboo3: '#78A95F', leaf: '#244B32' },
         dark: { sky1: '#3C6A50', sky2: '#0D1B17', bamboo1: '#173625', bamboo2: '#315F3D', bamboo3: '#58885A', leaf: '#10271B' }
       },
       mist: {
-        light: { sky1: '#D8ECEA', sky2: '#7FAEAF', mountain1: '#2F626A', mountain2: '#55858A', mountain3: '#86AEB0', fog: '#F3FAF8' },
-        dark: { sky1: '#476F74', sky2: '#102326', mountain1: '#142F36', mountain2: '#2A5961', mountain3: '#4A7B80', fog: '#A9CFCC' }
+        light: { sky1: '#C6E2E0', sky2: '#679B9E', mountain1: '#1E4C54', mountain2: '#3B6F76', mountain3: '#68969A', fog: '#F8FDFC', fogMid: '#CFEAE8', fogShade: '#427A82', wisp: '#FFFFFF', isDark: false },
+        dark: { sky1: '#355D63', sky2: '#0B1B1E', mountain1: '#0D2329', mountain2: '#1F4952', mountain3: '#3A6C74', fog: '#CEEAE8', fogMid: '#7DB2B5', fogShade: '#173A42', wisp: '#E2F7F5', isDark: true }
       },
       deepblue: {
-        light: { sky1: '#A9D4EA', sky2: '#2E6C9E', wave1: '#173F68', wave2: '#2B6598', wave3: '#5C9CC7', foam: '#EAF8FF' },
-        dark: { sky1: '#1E527B', sky2: '#071627', wave1: '#071626', wave2: '#174B77', wave3: '#367AAE', foam: '#BDEAFF' }
+        light: { sky1: '#A9D4EA', sky2: '#2E6C9E', wave1: '#173F68', wave2: '#2B6598', wave3: '#5C9CC7', foam: '#EAF8FF', dolphin: '#13375C', dolphinBelly: '#8BC2E0', dolphinSheen: '#F0FAFF' },
+        dark: { sky1: '#1E527B', sky2: '#071627', wave1: '#071626', wave2: '#174B77', wave3: '#367AAE', foam: '#BDEAFF', dolphin: '#4F94C9', dolphinBelly: '#BCE5FC', dolphinSheen: '#ECF9FF' }
       },
       lavender: {
         light: { sky1: '#DCC7EF', sky2: '#8A63A8', stem: '#476C4A', flower1: '#6D3F96', flower2: '#9E75C8', flower3: '#C5A5E4' },
@@ -2523,13 +2523,18 @@
 
     function buildScenePool(palette) {
       const rand = mulberry32(THEME_ORDER.indexOf(palette) * 101 + 17);
-      const pool = { sparks: [], grass: [], bamboo: [], sand: [], flowers: [] };
+      const pool = { sparks: [], grass: [], bamboo: [], sand: [], flowers: [], danxiaClouds: [], danxiaMotes: [], mistSkyClouds: [], mistPuffs: [], mistWisps: [] };
       for (let i = 0; i < 24; i++) pool.sparks.push({ x: 0.22 + rand() * 0.56, phase: rand(), speed: 0.45 + rand() * 0.55, sway: rand() * 2 - 1, size: 0.8 + rand() * 1.6 });
       for (let i = 0; i < 15; i++) pool.bamboo.push({ x: 0.06 + rand() * 0.88, h: 0.52 + rand() * 0.42, w: 0.012 + rand() * 0.015, layer: i % 3, phase: rand() * 6.28, leaves: 2 + Math.floor(rand() * 3) });
       for (let i = 0; i < 18; i++) pool.sand.push({ x: rand(), y: 0.56 + rand() * 0.34, len: 0.04 + rand() * 0.08, speed: 0.04 + rand() * 0.06, phase: rand() });
       for (let row = 0; row < 3; row++) {
         for (let i = 0; i < 15; i++) pool.flowers.push({ row, x: (i + 0.2 + rand() * 0.6) / 15, h: 0.11 + row * 0.055 + rand() * 0.035, phase: rand() * 6.28, size: 0.7 + rand() * 0.6 });
       }
+      for (let i = 0; i < 5; i++) pool.danxiaClouds.push({ x: rand(), y: 0.12 + rand() * 0.26, w: 0.26 + rand() * 0.18, h: 0.035 + rand() * 0.025, speed: 0.055 + rand() * 0.04, phase: rand() * 6.28 });
+      for (let i = 0; i < 4; i++) pool.mistSkyClouds.push({ x: rand(), y: 0.12 + rand() * 0.21, w: 0.24 + rand() * 0.16, h: 0.045 + rand() * 0.03, speed: 0.045 + rand() * 0.04, phase: rand() * 6.28 });
+      for (let i = 0; i < 9; i++) pool.mistPuffs.push({ layer: i % 2, x: rand(), y: 0.46 + rand() * 0.36, w: 0.22 + rand() * 0.16, h: 0.055 + rand() * 0.04, speed: 0.06 + rand() * 0.06, dir: i % 3 === 0 ? -1 : 1, phase: rand() * 6.28 });
+      for (let i = 0; i < 10; i++) pool.mistWisps.push({ x: 0.08 + rand() * 0.84, y: 0.48 + rand() * 0.4, r: 0.035 + rand() * 0.04, speedX: 0.03 + rand() * 0.04, speedY: 0.035 + rand() * 0.03, phase: rand() });
+      for (let i = 0; i < 14; i++) pool.danxiaMotes.push({ x: rand(), y: 0.18 + rand() * 0.64, speed: 0.08 + rand() * 0.1, size: 0.8 + rand() * 0.9, phase: rand() * 6.28 });
       return pool;
     }
 
@@ -2572,26 +2577,60 @@
         });
       },
 
-      danxia(ctx, size, t, pal) {
-        // Moving sunset beams
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        for (let i = 0; i < 3; i++) {
-          const x0 = size * (0.12 + i * 0.26 + Math.sin(t * 0.16 + i) * 0.035);
-          const g = ctx.createLinearGradient(x0, 0, x0 + size * 0.18, size);
-          g.addColorStop(0, rgba(pal.beam, 0.24 + 0.06 * Math.sin(t * 0.5 + i)));
-          g.addColorStop(1, rgba(pal.beam, 0));
+      danxia(ctx, size, t, pal, pool) {
+        // Soft feathered radial-gradient puff helper
+        const softPuff = (px, py, rx, ry, color, a) => {
+          if (a <= 0.004) return;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(Math.max(rx, 0.5), Math.max(ry, 0.5));
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          g.addColorStop(0, rgba(color, a));
+          g.addColorStop(0.48, rgba(color, a * 0.55));
+          g.addColorStop(1, rgba(color, 0));
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.moveTo(x0, 0);
-          ctx.lineTo(x0 + size * 0.11, 0);
-          ctx.lineTo(x0 + size * 0.27, size);
-          ctx.lineTo(x0 + size * 0.11, size);
-          ctx.closePath();
+          ctx.arc(0, 0, 1, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
+        };
+
+        const breathe = 0.5 + 0.5 * Math.sin(t * 0.85);
+        // Sunset light source low near the horizon, behind the far ridges
+        const sunX = size * (0.34 + Math.sin(t * 0.35) * 0.05);
+        const sunY = size * (0.46 + Math.sin(t * 0.4) * 0.02);
+
+        // Broad multi-layered atmospheric sunset dome, shifting amber <-> vermilion
+        softPuff(sunX, sunY, size * 0.62, size * 0.52, pal.horizonGlow, 0.3 + breathe * 0.22);
+        softPuff(sunX, sunY - size * 0.06, size * 0.5, size * 0.4, pal.cloud, 0.24 - breathe * 0.1);
+        softPuff(sunX, sunY, size * 0.32, size * 0.26, pal.sunHalo, 0.4 + breathe * 0.2);
+        // Horizon-hazed sun core, softly embedded in the haze
+        softPuff(sunX, sunY, size * 0.08, size * 0.075, pal.sun, 0.75 + breathe * 0.2);
+        // Ultra-soft horizon light fan washes behind the mesas, no hard edges
+        for (let i = 0; i < 3; i++) {
+          const fanX = sunX + size * (i - 1) * 0.16 + Math.sin(t * 0.5 + i * 1.3) * size * 0.02;
+          const fanA = (0.1 + breathe * 0.08) * (1 - i * 0.18);
+          softPuff(fanX, sunY - size * (0.05 + i * 0.045), size * (0.2 + i * 0.07), size * (0.05 + i * 0.02), pal.beam, fanA);
         }
-        ctx.restore();
-        // Danxia flat-top silhouettes, far to near
+
+        // Feathered sunset clouds gliding across the upper sky
+        pool.danxiaClouds.forEach(c => {
+          const cx = ((((c.x + t * c.speed * 0.65) % 1.8) + 1.8) % 1.8 - 0.4) * size;
+          const cy = size * c.y + Math.sin(t * 0.5 + c.phase) * size * 0.007;
+          const w = size * c.w;
+          const h = size * c.h;
+          const litPulse = 0.5 + 0.5 * Math.sin(t * 0.85 + c.phase);
+          // crimson-terracotta body
+          [[0, 0, 1], [0.27, -0.25, 0.72], [-0.29, -0.12, 0.62], [0.08, 0.16, 0.8]].forEach(pf => {
+            softPuff(cx + pf[0] * w, cy + pf[1] * h, w * 0.5 * pf[2], h * 0.52 * pf[2], pal.cloud, 0.62);
+          });
+          // luminous amber-gold sunlit belly
+          [[0, 0.22, 0.9], [0.2, 0.12, 0.6]].forEach(pf => {
+            softPuff(cx + pf[0] * w, cy + pf[1] * h, w * 0.46 * pf[2], h * 0.4 * pf[2], pal.cloudLit, 0.3 + litPulse * 0.3);
+          });
+        });
+
+        // Layered mesas with broad organic light/shadow sweeps and alpenglow rims
         const layers = [
           { y: 0.52, h: 0.12, color: pal.rock3, seed: 1.2 },
           { y: 0.62, h: 0.16, color: pal.rock2, seed: 2.4 },
@@ -2599,12 +2638,18 @@
           { y: 0.84, h: 0.17, color: pal.rock1, seed: 4.8 }
         ];
         layers.forEach((L, idx) => {
+          // Atmospheric valley haze hugging the layer above
+          if (idx > 0) {
+            softPuff(size * 0.5, size * (L.y - 0.03), size * 0.62, size * 0.05, pal.horizonGlow, 0.14 + breathe * 0.1);
+          }
+          const ridge = [];
           ctx.beginPath();
           ctx.moveTo(0, size + 4);
           for (let i = 0; i <= 16; i++) {
             const x = i / 16 * size;
             const plateau = smoothNoise(i * 0.42, L.seed) * 0.5 + 0.5;
             const y = size * (L.y - L.h * plateau * (idx === 3 ? 0.65 : 1));
+            ridge.push([x, y]);
             ctx.lineTo(x, y);
           }
           ctx.lineTo(size, size + 4);
@@ -2612,8 +2657,72 @@
           ctx.globalAlpha = idx === 0 ? 0.78 : 0.92;
           ctx.fillStyle = L.color;
           ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.save();
+          ctx.clip();
+          // Sedimentary strata lines, alternating warm tones
+          ctx.lineWidth = Math.max(0.6, size * 0.0035);
+          for (let sIdx = 1; sIdx <= 4; sIdx++) {
+            const sy = size * (L.y + sIdx * 0.045 * (idx + 1) * 0.5);
+            ctx.strokeStyle = rgba(sIdx % 2 ? pal.strata : pal.rim, sIdx % 2 ? 0.28 : 0.14);
+            ctx.beginPath();
+            ctx.moveTo(0, sy);
+            for (let i = 0; i <= 16; i++) {
+              ctx.lineTo(i / 16 * size, sy + Math.sin(i * 0.9 + L.seed + sIdx) * size * 0.006);
+            }
+            ctx.stroke();
+          }
+          // Wide diagonal cloud-shadow wave sweeping the cliff face
+          const sweep = ((t * 0.24 + idx * 0.29) % 1.8) - 0.4;
+          const shX = size * sweep;
+          const shG = ctx.createLinearGradient(shX, 0, shX + size * 0.42, size * 0.4);
+          shG.addColorStop(0, rgba(pal.shadow, 0));
+          shG.addColorStop(0.5, rgba(pal.shadow, idx === 0 ? 0.3 : 0.44));
+          shG.addColorStop(1, rgba(pal.shadow, 0));
+          ctx.fillStyle = shG;
+          ctx.fillRect(0, 0, size, size);
+          // Broad warm golden-amber sunlight wash gliding across the cliffs
+          const sunBandX = size * (sweep + 0.34);
+          const snG = ctx.createLinearGradient(sunBandX, 0, sunBandX + size * 0.38, size * 0.35);
+          snG.addColorStop(0, rgba(pal.horizonGlow, 0));
+          snG.addColorStop(0.5, rgba(pal.horizonGlow, (idx === 0 ? 0.28 : 0.42) * (0.8 + breathe * 0.2)));
+          snG.addColorStop(1, rgba(pal.horizonGlow, 0));
+          ctx.fillStyle = snG;
+          ctx.fillRect(0, 0, size, size);
+          ctx.restore();
+
+          // Soft natural alpenglow rim along the crest, wide smooth hotspot
+          const hot = (((t * 0.24 + idx * 0.29 + 0.5) % 1.8) / 1.8) * size;
+          const rimPeak = idx === 0 ? 0.55 : 0.75;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, size, size);
+          ctx.clip();
+          ridge.forEach(([x, y], i) => {
+            const d = Math.abs(x - hot) / (size * 0.42);
+            const a = rimPeak * Math.max(0.08, Math.exp(-d * d * 2.2));
+            softPuff(x, y - size * 0.004, size * 0.028, size * 0.011, pal.rim, a * 0.5);
+          });
+          ctx.strokeStyle = rgba(pal.rim, 0.22);
+          ctx.lineWidth = Math.max(0.9, size * 0.0065);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ridge.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.stroke();
+          ctx.restore();
         });
-        ctx.globalAlpha = 1;
+
+        // Gentle warm dusk motes, faint dust in evening air
+        pool.danxiaMotes.forEach(m => {
+          const drift = t * m.speed * 0.5;
+          const mx = (((m.x + drift) % 1.2) - 0.1) * size;
+          const my = (((m.y - drift * 0.6) % 1 + 1) % 1) * size;
+          const tw = Math.sin(t * 2.5 + m.phase);
+          if (tw <= -0.2) return;
+          softPuff(mx, my, m.size * size / 160, m.size * size / 160, pal.mote, 0.18 + 0.27 * (tw + 1) / 2);
+        });
       },
 
       desert(ctx, size, t, pal, pool) {
@@ -2623,22 +2732,160 @@
           { base: 0.78, amp: 0.1, color: pal.sand1, seed: 3.1 },
           { base: 0.9, amp: 0.08, color: pal.sand1, seed: 4.4 }
         ];
-        dunes.forEach((d, idx) => {
+        const duneY = (d, x) => size * d.base + smoothNoise((x / size) * 2.4 + Math.sin(t * 0.08) * 0.03, d.seed) * size * d.amp;
+        const drawDune = (d, idx) => {
           ctx.beginPath();
           ctx.moveTo(0, size + 4);
           for (let i = 0; i <= 30; i++) {
             const x = i / 30 * size;
-            const y = size * d.base + smoothNoise(i / 30 * 2.4 + Math.sin(t * 0.08) * 0.03, d.seed) * size * d.amp;
-            ctx.lineTo(x, y);
+            ctx.lineTo(x, duneY(d, x));
           }
           ctx.lineTo(size, size + 4);
           ctx.closePath();
           ctx.globalAlpha = idx === 0 ? 0.82 : 0.94;
           ctx.fillStyle = d.color;
           ctx.fill();
+          ctx.globalAlpha = 1;
+        };
+
+        // Camel with striding legs, nodding neck, twin humps
+        const drawCamel = (cx, cy, unit, slopeAngle, walkPhase) => {
+          const u = unit;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(slopeAngle);
+          // soft ground shadow on the sand
+          ctx.fillStyle = rgba(pal.camelShadow, 0.32);
+          ctx.beginPath();
+          ctx.ellipse(0, u * 0.05, u * 0.95, u * 0.13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          const bob = Math.abs(Math.sin(walkPhase)) * u * 0.05;
+          ctx.translate(0, -bob);
+
+          // 2-segment articulated leg, pacing gait
+          const drawLeg = (hipX, phase, far) => {
+            const sw = Math.sin(phase);
+            const lift = Math.max(0, Math.cos(phase)) * u * 0.14;
+            const hipY = -u * 0.66;
+            const footX = hipX + sw * u * 0.26;
+            const footY = -lift;
+            const kneeX = hipX + sw * u * 0.1 - u * 0.04;
+            const kneeY = hipY + (footY - hipY) * 0.52;
+            ctx.strokeStyle = rgba(pal.camel, far ? 0.55 : 1);
+            ctx.lineWidth = u * (far ? 0.075 : 0.095);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+          };
+          // far legs first (left pair paces with +phase, right pair opposite)
+          drawLeg(u * 0.48, walkPhase + Math.PI, true);
+          drawLeg(-u * 0.48, walkPhase + Math.PI, true);
+
+          // silhouette body with distinct twin humps
+          ctx.fillStyle = pal.camel;
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.8, -u * 0.52);
+          ctx.bezierCurveTo(-u * 0.86, -u * 0.86, -u * 0.62, -u * 0.98, -u * 0.5, -u * 1.02);
+          ctx.bezierCurveTo(-u * 0.46, -u * 1.26, -u * 0.24, -u * 1.26, -u * 0.2, -u * 1.04);
+          ctx.bezierCurveTo(-u * 0.12, -u * 0.98, u * 0.04, -u * 0.98, u * 0.1, -u * 1.04);
+          ctx.bezierCurveTo(u * 0.16, -u * 1.24, u * 0.38, -u * 1.24, u * 0.44, -u * 1.02);
+          ctx.bezierCurveTo(u * 0.56, -u * 0.94, u * 0.64, -u * 0.82, u * 0.66, -u * 0.66);
+          ctx.bezierCurveTo(u * 0.62, -u * 0.5, u * 0.4, -u * 0.48, u * 0.1, -u * 0.46);
+          ctx.bezierCurveTo(-u * 0.2, -u * 0.44, -u * 0.6, -u * 0.42, -u * 0.8, -u * 0.52);
+          ctx.closePath();
+          ctx.fill();
+          // tail with slight wag
+          const wag = Math.sin(t * 2.2 + walkPhase) * u * 0.05;
+          ctx.strokeStyle = pal.camel;
+          ctx.lineWidth = u * 0.05;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.82, -u * 0.6);
+          ctx.quadraticCurveTo(-u * 0.95, -u * 0.4, -u * 0.88 + wag, -u * 0.2);
+          ctx.stroke();
+
+          // curved S-neck and head, nodding in sync with walking
+          ctx.save();
+          ctx.translate(u * 0.6, -u * 0.8);
+          ctx.rotate(Math.sin(walkPhase) * 0.06);
+          ctx.strokeStyle = pal.camel;
+          ctx.lineWidth = u * 0.17;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, u * 0.08);
+          ctx.bezierCurveTo(u * 0.1, -u * 0.16, u * 0.16, -u * 0.3, u * 0.3, -u * 0.48);
+          ctx.stroke();
+          // head, snout, ear
+          ctx.fillStyle = pal.camel;
+          ctx.beginPath();
+          ctx.ellipse(u * 0.36, -u * 0.52, u * 0.13, u * 0.09, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(u * 0.48, -u * 0.47, u * 0.09, u * 0.055, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(u * 0.3, -u * 0.6);
+          ctx.lineTo(u * 0.35, -u * 0.7);
+          ctx.lineTo(u * 0.39, -u * 0.59);
+          ctx.closePath();
+          ctx.fill();
+          // sunlit rim along neck top
+          ctx.strokeStyle = rgba(pal.camelRim, 0.38);
+          ctx.lineWidth = Math.max(0.6, u * 0.04);
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.04, u * 0.0);
+          ctx.bezierCurveTo(u * 0.06, -u * 0.18, u * 0.14, -u * 0.34, u * 0.3, -u * 0.55);
+          ctx.stroke();
+          ctx.restore();
+
+          // near legs over body bottom
+          drawLeg(u * 0.52, walkPhase, false);
+          drawLeg(-u * 0.44, walkPhase, false);
+
+          // sunlit rim highlight along the twin humps
+          ctx.strokeStyle = rgba(pal.camelRim, 0.38);
+          ctx.lineWidth = Math.max(0.6, u * 0.04);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.72, -u * 0.78);
+          ctx.bezierCurveTo(-u * 0.6, -u * 0.97, -u * 0.48, -u * 1.0, -u * 0.44, -u * 1.06);
+          ctx.bezierCurveTo(-u * 0.4, -u * 1.24, -u * 0.26, -u * 1.23, -u * 0.19, -u * 1.05);
+          ctx.moveTo(u * 0.09, -u * 1.06);
+          ctx.bezierCurveTo(u * 0.16, -u * 1.22, u * 0.36, -u * 1.22, u * 0.44, -u * 1.03);
+          ctx.bezierCurveTo(u * 0.52, -u * 0.96, u * 0.6, -u * 0.88, u * 0.63, -u * 0.76);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawDune(dunes[0], 0);
+        drawDune(dunes[1], 1);
+        drawDune(dunes[2], 2);
+
+        // Silk-Road camel caravan walking along dune 2's crest
+        const caravan = [
+          { offset: 0.0, scale: 1.04, phase: 0 },
+          { offset: 0.23, scale: 0.96, phase: 1.9 },
+          { offset: 0.44, scale: 0.82, phase: 3.7 },
+          { offset: 0.67, scale: 1.0, phase: 5.1 }
+        ];
+        caravan.forEach(c => {
+          const u = ((((c.offset + t * 0.055) % 1.4) + 1.4) % 1.4) - 0.2;
+          const cx = u * size;
+          if (cx < -size * 0.12 || cx > size * 1.12) return;
+          const cy = duneY(dunes[2], cx) + size * 0.004;
+          const yL = duneY(dunes[2], cx - size * 0.02);
+          const yR = duneY(dunes[2], cx + size * 0.02);
+          const slopeAngle = Math.atan2(yR - yL, size * 0.04) * 0.65;
+          drawCamel(cx, cy, size * 0.095 * c.scale, slopeAngle, t * 4.2 + c.phase);
         });
-        ctx.globalAlpha = 1;
-        // Wind-blown sand threads
+
+        drawDune(dunes[3], 3);
+
+        // Wind-blown sand threads drift over dunes and camels
         ctx.strokeStyle = rgba(pal.line, 0.42);
         ctx.lineWidth = Math.max(0.7, size * 0.004);
         ctx.lineCap = 'round';
@@ -2692,32 +2939,258 @@
         ctx.globalAlpha = 1;
       },
 
-      mist(ctx, size, t, pal) {
-        drawMountainLayer(ctx, size, size * 0.58, size * 0.26, rgba(pal.mountain3, 0.68), 1.1, t, 0);
-        drawMountainLayer(ctx, size, size * 0.68, size * 0.3, rgba(pal.mountain2, 0.78), 2.7, t, 0.3);
-        drawMountainLayer(ctx, size, size * 0.8, size * 0.34, rgba(pal.mountain1, 0.88), 4.3, t, 0.7);
-        // Translucent drifting fog bands
-        for (let i = 0; i < 3; i++) {
-          const y = size * (0.43 + i * 0.15);
-          const speed = (i % 2 ? -1 : 1) * (0.018 + i * 0.008);
-          const xoff = ((t * speed) % 1 + 1) % 1 * size;
-          const g = ctx.createLinearGradient(0, y - size * 0.035, 0, y + size * 0.035);
-          g.addColorStop(0, rgba(pal.fog, 0));
-          g.addColorStop(0.5, rgba(pal.fog, 0.3 - i * 0.04));
-          g.addColorStop(1, rgba(pal.fog, 0));
+      mist(ctx, size, t, pal, pool) {
+        // Soft feathered radial-gradient puff helper
+        const softPuff = (px, py, rx, ry, color, a) => {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(Math.max(rx, 0.5), Math.max(ry, 0.5));
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          g.addColorStop(0, rgba(color, a));
+          g.addColorStop(0.48, rgba(color, a * 0.55));
+          g.addColorStop(1, rgba(color, 0));
           ctx.fillStyle = g;
-          for (const shift of [-size, 0, size]) {
-            ctx.beginPath();
-            ctx.ellipse(xoff + shift + size * 0.2, y, size * 0.55, size * 0.045, 0, 0, Math.PI * 2);
-            ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        // Billowing rolling cloud-sea band: feathered crest + riding mist puffs
+        const drawBillowSea = (baseY, amp, freq, phase, colorTop, colorBot, alpha) => {
+          const breathe = Math.sin(t * 0.8 + phase) * amp * 0.35;
+          const crestY = (u) => baseY + breathe
+            + Math.sin(u * Math.PI * 2 * freq + phase + t * 0.6) * amp
+            + Math.sin(u * Math.PI * 2 * freq * 2.3 + phase * 1.7 - t * 0.45) * amp * 0.45
+            + Math.sin(u * Math.PI * 2 * freq * 0.6 + phase * 0.8 + t * 0.3) * amp * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(0, size + 4);
+          for (let i = 0; i <= 40; i++) {
+            const x = i / 40 * size;
+            ctx.lineTo(x, crestY(i / 40));
           }
-        }
+          ctx.lineTo(size, size + 4);
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, baseY - amp * 2.6, 0, baseY + size * 0.12);
+          g.addColorStop(0, rgba(colorTop, 0));
+          g.addColorStop(0.22, rgba(colorTop, alpha));
+          g.addColorStop(0.62, rgba(colorBot, alpha * 0.7));
+          g.addColorStop(1, rgba(colorBot, 0));
+          ctx.fillStyle = g;
+          ctx.fill();
+          // Feathered mist puffs riding the rolling crest
+          for (let k = 0; k < 6; k++) {
+            const u = ((k / 6 + phase * 0.05) % 1 + 1) % 1;
+            const px = u * size;
+            const py = crestY(u);
+            const swell = 0.75 + 0.25 * Math.sin(t * 1.1 + k * 2.1 + phase);
+            softPuff(px, py - amp * 0.3, size * 0.09 * swell, amp * 1.7 * swell, colorTop, alpha * 0.55);
+          }
+        };
+        // Sculptural multi-puff mist cloud: feathered radial puffs, zero hard edges
+        const drawMistCluster = (cx, cy, w, h, alpha) => {
+          const puffs = [[0, 0.1, 1], [0.26, -0.05, 0.72], [-0.28, 0.02, 0.62]];
+          // Soft shaded underside tint for figure-ground separation
+          puffs.forEach(pf => {
+            softPuff(cx + pf[0] * w, cy + (pf[1] + 0.14) * h, w * 0.52 * pf[2], h * 0.52 * pf[2], pal.fogShade, alpha * 0.35);
+          });
+          // Luminous upper billows
+          puffs.forEach(pf => {
+            softPuff(cx + pf[0] * w, cy + pf[1] * h, w * 0.5 * pf[2], h * 0.5 * pf[2], pal.fog, alpha * 0.78);
+          });
+          // Bright crown accent
+          softPuff(cx + w * 0.08, cy - h * 0.26, w * 0.24, h * 0.22, pal.wisp, alpha * 0.5);
+        };
+        const wrapX = (val) => ((((val) % 1.7) + 1.7) % 1.7 - 0.35) * size;
+
+        // 1. High-altitude drifting ink-wash sky clouds
+        pool.mistSkyClouds.forEach(c => {
+          const cx = wrapX(c.x + t * c.speed * 0.95);
+          const cy = size * c.y + Math.sin(t * 0.5 + c.phase) * size * 0.008;
+          const alpha = 0.55 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.6 + c.phase));
+          drawMistCluster(cx, cy, size * c.w, size * c.h, alpha * 0.8);
+        });
+
+        // 2. Far misty peaks
+        drawMountainLayer(ctx, size, size * 0.56, size * 0.25, rgba(pal.mountain3, 0.78), 1.1, t, 0);
+
+        // 3. Far valley rolling cloud sea + interleaved layer-0 puffs
+        const seaAlpha1 = 0.42 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.8));
+        drawBillowSea(size * 0.54, size * 0.022, 2.2, t * 0.75, pal.fog, pal.fogMid, seaAlpha1);
+        pool.mistPuffs.filter(c => c.layer === 0).forEach(c => {
+          const cx = wrapX(c.x + t * c.speed * 0.95 * c.dir);
+          const cy = size * Math.min(c.y, 0.64) + Math.sin(t * 0.7 + c.phase) * size * 0.01;
+          drawMistCluster(cx, cy, size * c.w, size * c.h, 0.68);
+        });
+
+        // 4. Mid cyan peaks emerging from the cloud sea
+        drawMountainLayer(ctx, size, size * 0.69, size * 0.28, rgba(pal.mountain2, 0.88), 2.7, t, 0.3);
+
+        // 5. Mid-valley billowing mist rolling opposite direction + rising vapor wisps
+        drawBillowSea(size * 0.68, size * 0.032, 2.8, -t * 0.95, pal.fog, pal.fogMid, 0.6);
+        pool.mistWisps.forEach(wsp => {
+          const cycle = (t * wsp.speedY + wsp.phase) % 1;
+          const wx = (wsp.x + t * wsp.speedX * 0.3) % 1.1 * size;
+          const wy = size * (wsp.y - cycle * 0.34);
+          const alpha = Math.sin(cycle * Math.PI) * 0.5;
+          if (alpha <= 0.02) return;
+          const r = size * wsp.r * (0.6 + cycle * 0.9);
+          const g = ctx.createRadialGradient(wx, wy, 0, wx, wy, r);
+          g.addColorStop(0, rgba(pal.wisp, alpha));
+          g.addColorStop(1, rgba(pal.wisp, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(wx, wy, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 6. Foreground deep cyan-ink peaks
+        drawMountainLayer(ctx, size, size * 0.84, size * 0.3, rgba(pal.mountain1, 0.95), 4.3, t, 0.7);
+
+        // 7. Swift foreground mist clusters + low rolling mist ribbon
+        drawBillowSea(size * 0.82, size * 0.026, 3.2, t * 1.15, pal.fog, pal.fogMid, 0.48);
+        pool.mistPuffs.filter(c => c.layer === 1).forEach(c => {
+          const cx = wrapX(c.x + t * c.speed * 1.3 * c.dir);
+          const cy = size * Math.max(c.y, 0.72) + Math.sin(t * 0.8 + c.phase) * size * 0.012;
+          const alpha = 0.5 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.9 + c.phase));
+          drawMistCluster(cx, cy, size * c.w, size * c.h, alpha);
+        });
       },
 
       deepblue(ctx, size, t, pal) {
+        // Dolphin silhouette: melon + slender beak, banana-arched spine, sickle fin, crescent flukes
+        const drawDolphin = (x, y, angle, dir, unit, tailWag) => {
+          const u = unit;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          if (dir < 0) ctx.scale(1, -1);
+          // arched banana body: nose +x, mid-back highest, tail sweeping down
+          ctx.fillStyle = pal.dolphin;
+          ctx.beginPath();
+          ctx.moveTo(u * 0.62, u * 0.02);
+          ctx.bezierCurveTo(u * 0.56, -u * 0.02, u * 0.5, -u * 0.05, u * 0.44, -u * 0.06);
+          ctx.bezierCurveTo(u * 0.42, -u * 0.13, u * 0.38, -u * 0.17, u * 0.32, -u * 0.17);
+          ctx.bezierCurveTo(u * 0.18, -u * 0.2, u * 0.02, -u * 0.19, -u * 0.12, -u * 0.14);
+          ctx.bezierCurveTo(-u * 0.28, -u * 0.08, -u * 0.4, u * 0.02, -u * 0.46, u * 0.1);
+          ctx.lineTo(-u * 0.5, u * 0.17);
+          ctx.bezierCurveTo(-u * 0.4, u * 0.16, -u * 0.28, u * 0.14, -u * 0.16, u * 0.11);
+          ctx.bezierCurveTo(u * 0.0, u * 0.07, u * 0.2, u * 0.06, u * 0.36, u * 0.07);
+          ctx.bezierCurveTo(u * 0.48, u * 0.08, u * 0.56, u * 0.06, u * 0.62, u * 0.05);
+          ctx.closePath();
+          ctx.fill();
+          // sickle-shaped dorsal fin hooking backward
+          ctx.beginPath();
+          ctx.moveTo(u * 0.04, -u * 0.165);
+          ctx.bezierCurveTo(-u * 0.02, -u * 0.3, -u * 0.14, -u * 0.36, -u * 0.24, -u * 0.32);
+          ctx.bezierCurveTo(-u * 0.17, -u * 0.22, -u * 0.13, -u * 0.15, -u * 0.1, -u * 0.1);
+          ctx.closePath();
+          ctx.fill();
+          // pectoral fin tucked underneath
+          ctx.beginPath();
+          ctx.moveTo(u * 0.16, u * 0.075);
+          ctx.bezierCurveTo(u * 0.1, u * 0.17, u * 0.01, u * 0.19, -u * 0.03, u * 0.16);
+          ctx.bezierCurveTo(u * 0.04, u * 0.1, u * 0.08, u * 0.075, u * 0.1, u * 0.06);
+          ctx.closePath();
+          ctx.fill();
+          // crescent tail flukes at the down-curved tail tip
+          ctx.save();
+          ctx.translate(-u * 0.48, u * 0.14);
+          ctx.rotate(tailWag);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-u * 0.1, -u * 0.05, -u * 0.18, -u * 0.09, -u * 0.24, -u * 0.1);
+          ctx.bezierCurveTo(-u * 0.16, -u * 0.03, -u * 0.12, u * 0.0, -u * 0.08, u * 0.02);
+          ctx.bezierCurveTo(-u * 0.13, u * 0.06, -u * 0.17, u * 0.12, -u * 0.2, u * 0.18);
+          ctx.bezierCurveTo(-u * 0.11, u * 0.14, -u * 0.04, u * 0.08, u * 0.01, u * 0.03);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          // lighter underbelly crescent
+          ctx.fillStyle = rgba(pal.dolphinBelly, 0.65);
+          ctx.beginPath();
+          ctx.moveTo(u * 0.52, u * 0.055);
+          ctx.bezierCurveTo(u * 0.3, u * 0.075, u * 0.0, u * 0.075, -u * 0.3, u * 0.13);
+          ctx.bezierCurveTo(-u * 0.1, u * 0.05, u * 0.2, u * 0.04, u * 0.46, u * 0.03);
+          ctx.closePath();
+          ctx.fill();
+          // wet-skin specular sheen along the arched back
+          ctx.strokeStyle = rgba(pal.dolphinSheen, 0.55);
+          ctx.lineWidth = Math.max(0.6, u * 0.026);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(u * 0.32, -u * 0.15);
+          ctx.bezierCurveTo(u * 0.12, -u * 0.185, -u * 0.12, -u * 0.12, -u * 0.36, u * 0.02);
+          ctx.stroke();
+          ctx.restore();
+        };
+        // deterministic droplet pseudo-random
+        const dr = (i, salt) => {
+          const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+          return v - Math.floor(v);
+        };
+        // splash burst: droplets arching up with gravity + expanding foam ring
+        const drawSplash = (ox, oy, prog, count, spread, plumes) => {
+          const D = 0.55;
+          for (let i = 0; i < count; i++) {
+            const side = plumes ? (i % 2 === 0 ? -1 : 1) : dr(i, 3) * 2 - 1;
+            const ang = -Math.PI / 2 + side * spread * (0.3 + dr(i, 1) * 0.7);
+            const spd = size * (0.34 + dr(i, 2) * 0.26);
+            const tt = prog * D;
+            const px = ox + Math.cos(ang) * spd * tt;
+            const py = oy + Math.sin(ang) * spd * tt + 0.5 * size * 0.55 * tt * tt;
+            const fade = 1 - prog;
+            if (py < oy + size * 0.02 && fade > 0.05) {
+              ctx.fillStyle = rgba(pal.foam, fade * (0.5 + dr(i, 4) * 0.4));
+              ctx.beginPath();
+              ctx.arc(px, py, size * (0.004 + dr(i, 5) * 0.0055) * (0.7 + prog * 0.5), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // expanding foam ring / crown
+          const rr = size * (0.015 + prog * 0.05);
+          ctx.strokeStyle = rgba(pal.foam, (1 - prog) * 0.55);
+          ctx.lineWidth = Math.max(0.5, size * 0.004 * (1 - prog * 0.5));
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, rr, rr * 0.32, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        };
+
         drawWaveLayer(ctx, size, size * 0.48, size * 0.025, 1.6, t * 0.9, rgba(pal.wave3, 0.72), pal.foam, false);
         drawWaveLayer(ctx, size, size * 0.62, size * 0.04, 1.9, t * 1.2 + 1.3, rgba(pal.wave2, 0.84), pal.foam, false);
+
+        // Leaping dolphin arc over the center countdown
+        const cycleDur = 4.6;
+        const jumpDur = 2.1;
+        const shifted = t - 1.83;
+        const cycleIdx = Math.floor(shifted / cycleDur);
+        const phase = ((shifted % cycleDur) + cycleDur) % cycleDur;
+        const dir = (cycleIdx & 1) === 0 ? 1 : -1;
+        const xStart = dir > 0 ? 0.16 * size : 0.84 * size;
+        const xEnd = dir > 0 ? 0.84 * size : 0.16 * size;
+        const yBase = 0.72 * size;
+        const arcH = 0.5 * size;
+        if (phase < jumpDur) {
+          const u = phase / jumpDur;
+          const dx = xStart + (xEnd - xStart) * u;
+          const dy = yBase - arcH * 4 * u * (1 - u);
+          const vx = (xEnd - xStart) / jumpDur;
+          const vy = -arcH * 4 * (1 - 2 * u) / jumpDur;
+          const angle = Math.atan2(vy, vx);
+          drawDolphin(dx, dy, angle, dir, size * 0.155, Math.sin(t * 9) * 0.08);
+        }
+
         drawWaveLayer(ctx, size, size * 0.76, size * 0.055, 2.3, t * 1.55 + 2.2, rgba(pal.wave1, 0.94), pal.foam, true);
+
+        // launch splash at the breach point
+        if (phase < 0.75) {
+          drawSplash(xStart, yBase, phase / 0.75, 12, 0.95, false);
+        }
+        // entry splash at the dive point
+        if (phase >= jumpDur - 0.12 && phase < jumpDur + 0.95) {
+          const prog = Math.min(1, (phase - (jumpDur - 0.12)) / 1.05);
+          drawSplash(xEnd, yBase, prog, 16, 0.65, true);
+        }
+
         drawWaveLayer(ctx, size, size * 0.9, size * 0.04, 2.8, t * 1.9 + 0.4, rgba(pal.wave1, 1), pal.foam, true);
       },
 
