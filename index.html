@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-palette="fire">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>focus-ledger</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-page: #F6F5F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2F0EC;
+      --bg-hover: #EAE7E1;
+      --bg-input: #F9F8F5;
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(24, 24, 27, 0.16);
+      --text-primary: #1C1B19;
+      --text-secondary: #5C5954;
+      --text-muted: #938F88;
+      --text-on-accent: #FFFFFF;
+      --color-danger: #C23B3B;
+      --color-income: #2E7D52;
+      --ring-track: rgba(28, 27, 25, 0.09);
+      --shadow-card: 0 1px 2px rgba(20, 18, 15, 0.04), 0 6px 20px rgba(20, 18, 15, 0.03);
+      --shadow-modal: 0 16px 48px rgba(15, 14, 12, 0.16);
+      --backdrop: rgba(18, 18, 20, 0.36);
+      --timer-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+      --soft-alpha: 0.12;
+      --heat-a1: 0.08;
+      --heat-a2: 0.17;
+      --heat-a3: 0.28;
+      --ring-size: 220px;
+      --scene-size: 196px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #111316;
+      --bg-card: #181B20;
+      --bg-subtle: #21252C;
+      --bg-hover: #2A2F38;
+      --bg-input: #14171B;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #ECEBE8;
+      --text-secondary: #A5A39E;
+      --text-muted: #706E6A;
+      --text-on-accent: #FFFFFF;
+      --color-danger: #E06666;
+      --color-income: #5FB285;
+      --ring-track: rgba(255, 255, 255, 0.1);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22);
+      --shadow-modal: 0 20px 56px rgba(0, 0, 0, 0.52);
+      --backdrop: rgba(5, 6, 8, 0.62);
+      --timer-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+      --soft-alpha: 0.18;
+      --heat-a1: 0.13;
+      --heat-a2: 0.24;
+      --heat-a3: 0.38;
+    }
+
+    /* 7 Nature Palettes x Light / Dark */
+    [data-theme="light"][data-palette="fire"]     { --accent: #B83B3B; --accent-rgb: 184, 59, 59; }
+    [data-theme="dark"][data-palette="fire"]      { --accent: #E46B5A; --accent-rgb: 228, 107, 90; }
+
+    [data-theme="light"][data-palette="danxia"]   { --accent: #C25E28; --accent-rgb: 194, 94, 40; }
+    [data-theme="dark"][data-palette="danxia"]    { --accent: #EA8C55; --accent-rgb: 234, 140, 85; }
+
+    [data-theme="light"][data-palette="desert"]   { --accent: #9A7418; --accent-rgb: 154, 116, 24; }
+    [data-theme="dark"][data-palette="desert"]    { --accent: #DFB54A; --accent-rgb: 223, 181, 74; --text-on-accent: #1A160B; }
+
+    [data-theme="light"][data-palette="forest"]   { --accent: #2F6F4E; --accent-rgb: 47, 111, 78; }
+    [data-theme="dark"][data-palette="forest"]    { --accent: #5FB285; --accent-rgb: 95, 178, 133; --text-on-accent: #0D1C14; }
+
+    [data-theme="light"][data-palette="mist"]     { --accent: #1F6E75; --accent-rgb: 31, 110, 117; }
+    [data-theme="dark"][data-palette="mist"]      { --accent: #4FB3BC; --accent-rgb: 79, 179, 188; --text-on-accent: #0B1B1D; }
+
+    [data-theme="light"][data-palette="deepblue"] { --accent: #2C5282; --accent-rgb: 44, 82, 130; }
+    [data-theme="dark"][data-palette="deepblue"]  { --accent: #6395D6; --accent-rgb: 99, 149, 214; --text-on-accent: #0C1524; }
+
+    [data-theme="light"][data-palette="lavender"] { --accent: #5E4380; --accent-rgb: 94, 67, 128; }
+    [data-theme="dark"][data-palette="lavender"]  { --accent: #9E7CC7; --accent-rgb: 158, 124, 199; --text-on-accent: #161020; }
+
+    html {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      --accent-soft: rgba(var(--accent-rgb), var(--soft-alpha));
+      --accent-glow: rgba(var(--accent-rgb), 0.42);
+      --heat-1: rgba(var(--accent-rgb), var(--heat-a1));
+      --heat-2: rgba(var(--accent-rgb), var(--heat-a2));
+      --heat-3: rgba(var(--accent-rgb), var(--heat-a3));
+      --bar-1: rgba(var(--accent-rgb), 0.92);
+      --bar-2: rgba(var(--accent-rgb), 0.72);
+      --bar-3: rgba(var(--accent-rgb), 0.54);
+      --bar-4: rgba(var(--accent-rgb), 0.38);
+      --bar-5: rgba(var(--accent-rgb), 0.24);
+      --bar-6: rgba(var(--accent-rgb), 0.14);
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell & Topbar */
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px 20px;
+    }
+
+    .topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .brand {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .top-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .top-btn:active {
+      transform: scale(0.97);
+    }
+
+    .top-btn.icon-only {
+      width: 32px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .palette-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* 2x2 Board Grid */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 375px 375px;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      min-height: 28px;
+    }
+
+    /* Segmented Controls & Pills */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.is-active {
+      background: var(--bg-card);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .chip-btn {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .chip-btn.is-active {
+      background: var(--accent-soft);
+      border-color: rgba(var(--accent-rgb), 0.35);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Card 1: Pomodoro */
+    .preset-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .preset-meta {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .pomo-center {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ring-stage {
+      position: relative;
+      width: var(--ring-size);
+      height: var(--ring-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #ring-scene-canvas {
+      width: var(--scene-size);
+      height: var(--scene-size);
+      border-radius: 50%;
+      display: block;
+      overflow: hidden;
+    }
+
+    #ring-outer-canvas {
+      position: absolute;
+      inset: 0;
+      width: var(--ring-size);
+      height: var(--ring-size);
+      pointer-events: none;
+      display: block;
+    }
+
+    .ring-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      text-align: center;
+      gap: 2px;
+    }
+
+    #timer-display {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text-primary);
+      text-shadow: var(--timer-shadow);
+    }
+
+    #timer-status {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-shadow: var(--timer-shadow);
+    }
+
+    .pomo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      height: 32px;
+      min-width: 96px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--text-on-accent);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost-circle:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .bound-task {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bound-task-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .bound-task-title {
+      color: var(--text-primary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .bound-task-count {
+      color: var(--accent);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .unbind-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+
+    .unbind-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .today-focus-stat {
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Card 2: Calendar */
+    .cal-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-nav-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .cal-month-label {
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 108px;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      height: 18px;
+      line-height: 18px;
+    }
+
+    .cal-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .cal-cell {
+      position: relative;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color 0.15s ease;
+      min-width: 0;
+      min-height: 0;
+      padding: 2px 0;
+    }
+
+    .cal-cell:hover {
+      background: var(--bg-hover);
+    }
+
+    .cal-cell[data-heat="1"] { background: var(--heat-1); }
+    .cal-cell[data-heat="2"] { background: var(--heat-2); }
+    .cal-cell[data-heat="3"] { background: var(--heat-3); }
+
+    .cal-cell.is-outside {
+      opacity: 0.4;
+    }
+
+    .cal-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cal-cell.is-today .cal-num {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cal-cell.is-selected .cal-num {
+      background: var(--accent);
+      color: var(--text-on-accent);
+      box-shadow: none;
+      font-weight: 600;
+    }
+
+    .cal-todo-dot {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid var(--bg-card);
+      pointer-events: none;
+    }
+
+    .cal-pomo-slot {
+      height: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .cal-pomo-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .cal-summary-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* Card 3: Tasks */
+    .task-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .text-input,
+    .select-input {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--accent);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .task-form .text-input {
+      flex: 1;
+    }
+
+    .btn-submit {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--text-on-accent);
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      opacity: 0.9;
+    }
+
+    .draft-date-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .date-native-hidden {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-tab {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab.is-active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .link-muted-btn {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .link-muted-btn:hover {
+      color: var(--color-danger);
+    }
+
+    .link-muted-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .scroll-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .scroll-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .scroll-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .empty-hint {
+      height: 100%;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border-left: 2px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .task-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .task-item.is-bound {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .task-item.is-done {
+      opacity: 0.56;
+    }
+
+    .task-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      color: transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .task-item.is-done .task-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--text-on-accent);
+    }
+
+    .task-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+    }
+
+    .task-item.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-edit-input {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: 1px solid var(--accent);
+      background: var(--bg-card);
+      font-size: 13px;
+    }
+
+    .task-date-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .task-pomo-badge {
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      min-width: 14px;
+      text-align: right;
+    }
+
+    .task-bind-btn {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .task-bind-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .task-bind-btn.is-bound {
+      background: var(--accent);
+      color: var(--text-on-accent);
+      font-weight: 600;
+    }
+
+    .row-del-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .task-item:hover .row-del-btn,
+    .task-item:focus-within .row-del-btn,
+    .ledger-row:hover .row-del-btn,
+    .ledger-row:focus-within .row-del-btn {
+      opacity: 1;
+    }
+
+    .row-del-btn:hover {
+      background: var(--bg-hover);
+      color: var(--color-danger);
+    }
+
+    /* Card 4: Ledger */
+    .ledger-summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ledger-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ledger-stat strong {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    .ledger-stat.is-income strong {
+      color: var(--color-income);
+    }
+
+    .ratio-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .ratio-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: flex;
+      gap: 1px;
+    }
+
+    .ratio-seg {
+      height: 100%;
+      min-width: 3px;
+      transition: width 0.2s ease;
+    }
+
+    .ratio-legend {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 15px;
+    }
+
+    .ledger-form {
+      display: grid;
+      grid-template-columns: auto 76px 68px minmax(0, 1fr) auto;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .type-toggle-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .type-toggle-btn.is-income {
+      color: var(--color-income);
+    }
+
+    .type-toggle-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .ledger-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 7px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .ledger-date-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ledger-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px 3px;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      transition: background-color 0.12s ease;
+    }
+
+    .ledger-row:hover {
+      background: var(--bg-subtle);
+    }
+
+    .ledger-cat {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .ledger-note {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ledger-amt {
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .ledger-amt.is-income {
+      color: var(--color-income);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .switch-btn {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(18px);
+    }
+
+    .modal-divider {
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .modal-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-danger {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(194, 59, 59, 0.35);
+      background: rgba(194, 59, 59, 0.08);
+      color: var(--color-danger);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: rgba(194, 59, 59, 0.16);
+    }
+
+    .import-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .import-box.is-error {
+      color: var(--color-danger);
+      background: rgba(194, 59, 59, 0.08);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--bg-card);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-modal);
+      z-index: 200;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    /* Responsive (< 860px single column) */
+    @media (max-width: 859px) {
+      :root,
+      [data-theme="light"],
+      [data-theme="dark"] {
+        --ring-size: 200px;
+        --scene-size: 178px;
+      }
+
+      .app-shell {
+        padding: 10px 12px 24px;
+      }
+
+      .board {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 12px 14px;
+      }
+
+      #card-pomodoro {
+        min-height: 348px;
+      }
+
+      #card-calendar {
+        min-height: 344px;
+      }
+
+      #card-tasks,
+      #card-ledger {
+        min-height: 340px;
+        max-height: 460px;
+      }
+
+      #timer-display {
+        font-size: 32px;
+      }
+
+      .ledger-form {
+        grid-template-columns: auto 68px 62px minmax(0, 1fr) auto;
+        gap: 5px;
+      }
+
+      .row-del-btn {
+        opacity: 0.65;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">focus-ledger</div>
+      <div class="topbar-actions">
+        <button id="btn-palette" class="top-btn" type="button" title="切换自然主题">
+          <span class="palette-dot" aria-hidden="true"></span>
+          <span id="palette-label">火焰</span>
+        </button>
+        <button id="btn-theme" class="top-btn icon-only" type="button" title="切换明暗基底" aria-label="切换明暗基底">◐</button>
+        <button id="btn-settings" class="top-btn icon-only" type="button" title="设置与备份" aria-label="设置与备份">⚙</button>
+      </div>
+    </header>
+
+    <main class="board">
+      <!-- Top-Left: Pomodoro -->
+      <section id="card-pomodoro" class="card" aria-label="番茄钟">
+        <div class="card-header">
+          <button id="btn-preset" class="preset-btn" type="button" title="切换节奏档位">
+            <span id="preset-label">巡航</span>
+            <span id="preset-meta" class="preset-meta tabular">5·25·5</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <div id="phase-group" class="seg-group" role="tablist" aria-label="番茄钟阶段">
+            <button class="seg-btn" type="button" data-phase="warmup">预热</button>
+            <button class="seg-btn is-active" type="button" data-phase="focus">专注</button>
+            <button class="seg-btn" type="button" data-phase="rest">休息</button>
+          </div>
+        </div>
+
+        <div class="pomo-center">
+          <div class="ring-stage">
+            <canvas id="ring-scene-canvas" aria-hidden="true"></canvas>
+            <canvas id="ring-outer-canvas" aria-hidden="true"></canvas>
+            <div class="ring-overlay">
+              <div id="timer-display" class="tabular">25:00</div>
+              <div id="timer-status">准备就绪</div>
+            </div>
+          </div>
+          <div class="pomo-controls">
+            <button id="btn-timer-toggle" class="btn-primary" type="button">开始</button>
+            <button id="btn-timer-reset" class="btn-ghost-circle" type="button" title="重置计时 (R)" aria-label="重置计时">↺</button>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div id="pomo-bound" class="bound-task"></div>
+          <div id="pomo-today-stat" class="today-focus-stat tabular"></div>
+        </div>
+      </section>
+
+      <!-- Top-Right: Calendar -->
+      <section id="card-calendar" class="card" aria-label="日历">
+        <div class="card-header">
+          <div class="cal-nav">
+            <button id="btn-cal-prev" class="cal-nav-btn" type="button" aria-label="上个月">‹</button>
+            <span id="cal-month-label" class="cal-month-label tabular"></span>
+            <button id="btn-cal-next" class="cal-nav-btn" type="button" aria-label="下个月">›</button>
+          </div>
+          <button id="btn-cal-today" class="chip-btn" type="button">今天</button>
+        </div>
+
+        <div class="cal-weekdays" aria-hidden="true">
+          <span class="cal-weekday">一</span>
+          <span class="cal-weekday">二</span>
+          <span class="cal-weekday">三</span>
+          <span class="cal-weekday">四</span>
+          <span class="cal-weekday">五</span>
+          <span class="cal-weekday">六</span>
+          <span class="cal-weekday">日</span>
+        </div>
+
+        <div id="cal-grid" class="cal-grid" role="grid"></div>
+
+        <div class="card-footer">
+          <div id="cal-summary" class="cal-summary-text tabular"></div>
+        </div>
+      </section>
+
+      <!-- Bottom-Left: Tasks -->
+      <section id="card-tasks" class="card" aria-label="待办清单">
+        <div class="card-header">
+          <h2 id="tasks-title" class="card-title">待办 · 今天</h2>
+          <div id="task-scope-group" class="seg-group">
+            <button class="seg-btn is-active" type="button" data-task-scope="day">当日</button>
+            <button class="seg-btn" type="button" data-task-scope="all">全部</button>
+          </div>
+        </div>
+
+        <form id="task-form" class="task-form" autocomplete="off">
+          <input id="task-input" class="text-input" type="text" placeholder="输入待办，回车添加..." maxlength="120" />
+          <button class="btn-submit" type="submit">添加</button>
+        </form>
+
+        <div id="task-draft-dates" class="draft-date-row">
+          <button class="chip-btn is-active" type="button" data-task-date-mode="today">今天</button>
+          <button class="chip-btn" type="button" data-task-date-mode="tomorrow">明天</button>
+          <span class="date-picker-wrap">
+            <button id="btn-task-custom-date" class="chip-btn" type="button" data-task-date-mode="custom">选日期</button>
+            <input id="task-custom-date-input" class="date-native-hidden" type="date" tabindex="-1" aria-label="选择待办日期" />
+          </span>
+        </div>
+
+        <div class="filter-row">
+          <div id="task-filter-tabs" class="filter-tabs"></div>
+          <button id="btn-clear-done" class="link-muted-btn" type="button">清除已完成</button>
+        </div>
+
+        <div id="task-list" class="scroll-list"></div>
+      </section>
+
+      <!-- Bottom-Right: Ledger -->
+      <section id="card-ledger" class="card" aria-label="记账列表">
+        <div class="card-header">
+          <h2 id="ledger-title" class="card-title">记账 · 今天</h2>
+          <div id="ledger-scope-group" class="seg-group">
+            <button class="seg-btn is-active" type="button" data-ledger-scope="day">当日</button>
+            <button class="seg-btn" type="button" data-ledger-scope="month">本月</button>
+          </div>
+        </div>
+
+        <div id="ledger-summary" class="ledger-summary tabular"></div>
+
+        <div class="ratio-wrap">
+          <div id="ledger-ratio-bar" class="ratio-bar"></div>
+          <div id="ledger-ratio-legend" class="ratio-legend tabular"></div>
+        </div>
+
+        <form id="ledger-form" class="ledger-form" autocomplete="off">
+          <button id="btn-ledger-type" class="type-toggle-btn" type="button" title="切换支出/收入">支出↻</button>
+          <input id="ledger-amount" class="text-input tabular" type="text" inputmode="decimal" placeholder="金额" />
+          <select id="ledger-category" class="select-input" aria-label="记账分类"></select>
+          <input id="ledger-note" class="text-input" type="text" placeholder="备注" maxlength="40" />
+          <button class="btn-submit" type="submit">记</button>
+        </form>
+
+        <div class="ledger-meta-row">
+          <div id="ledger-draft-dates" class="ledger-date-chips">
+            <button class="chip-btn is-active" type="button" data-ledger-date-mode="today">今天</button>
+            <span class="date-picker-wrap">
+              <button id="btn-ledger-custom-date" class="chip-btn" type="button" data-ledger-date-mode="custom">选日期</button>
+              <input id="ledger-custom-date-input" class="date-native-hidden" type="date" tabindex="-1" aria-label="选择记账日期" />
+            </span>
+          </div>
+          <div id="ledger-filter-tabs" class="filter-tabs"></div>
+        </div>
+
+        <div id="ledger-list" class="scroll-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-head">
+        <h3 id="settings-modal-title" class="modal-title">设置与数据备份</h3>
+        <button id="btn-settings-close" class="modal-close" type="button" aria-label="关闭设置">×</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">结束提示音</span>
+          <span class="setting-desc">倒计时归零时播放极轻单音提示</span>
+        </div>
+        <button id="toggle-sound" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="开关结束提示音"></button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">圆环动态场景</span>
+          <span class="setting-desc">关闭后仅展示静态意境画幅</span>
+        </div>
+        <button id="toggle-animation" class="switch-btn" type="button" role="switch" aria-checked="true" aria-label="开关圆环动态场景"></button>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="setting-info">
+        <span class="setting-name">本地 JSON 备份</span>
+        <span class="setting-desc">所有数据仅保存在当前浏览器 localStorage</span>
+      </div>
+
+      <div class="modal-btn-row">
+        <button id="btn-export-json" class="btn-outline" type="button">导出 JSON</button>
+        <button id="btn-import-json" class="btn-outline" type="button">导入 JSON</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" hidden />
+      </div>
+
+      <div id="import-feedback" class="import-box" hidden></div>
+
+      <div class="modal-divider"></div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">清空全部数据</span>
+          <span class="setting-desc">不可恢复，建议先导出 JSON 备份</span>
+        </div>
+        <div id="clear-data-actions" class="modal-btn-row">
+          <button id="btn-reset-all" class="btn-danger" type="button">清空数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module">
+    // 1. Constants & pure utilities
+    const STORAGE_KEY = 'focus_ledger_state_v1';
+    const SCHEMA_VERSION = 1;
+    const PRESET_ORDER = ['launch', 'cruise', 'deep'];
+    const PRESETS = {
+      launch: { key: 'launch', label: '启动', warmup: 3, focus: 10, rest: 3 },
+      cruise: { key: 'cruise', label: '巡航', warmup: 5, focus: 25, rest: 5 },
+      deep: { key: 'deep', label: '深潜', warmup: 10, focus: 45, rest: 10 }
+    };
+    const PHASE_ORDER = ['warmup', 'focus', 'rest'];
+    const PHASE_LABELS = { warmup: '预热', focus: '专注', rest: '休息' };
+    const THEME_ORDER = ['fire', 'danxia', 'desert', 'forest', 'mist', 'deepblue', 'lavender'];
+    const THEMES = {
+      fire: { label: '火焰' }, danxia: { label: '丹霞' }, desert: { label: '沙海' },
+      forest: { label: '森林' }, mist: { label: '雾山' }, deepblue: { label: '深蓝' }, lavender: { label: '花田' }
+    };
+    const CATEGORIES = {
+      expense: ['餐饮', '交通', '日用', '购物', '居住', '娱乐', '其他'],
+      income: ['工资', '兼职', '理财', '其他']
+    };
+    const HEATMAP_THRESHOLDS_CENTS = [5000, 20000];
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+    const MONTH_RE = /^\d{4}-\d{2}$/;
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatLocalDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function todayKey() { return formatLocalDate(new Date()); }
+    function addDaysKey(dateStr, days) {
+      const d = parseLocalDate(dateStr || todayKey());
+      d.setDate(d.getDate() + days);
+      return formatLocalDate(d);
+    }
+    function tomorrowKey() { return addDaysKey(todayKey(), 1); }
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function isValidDateKey(dateStr) {
+      if (!DATE_RE.test(dateStr)) return false;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+    function isValidMonthKey(ym) {
+      return MONTH_RE.test(ym) && Number(ym.slice(5, 7)) >= 1 && Number(ym.slice(5, 7)) <= 12;
+    }
+    function localDateKeyFromIso(iso) {
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? null : formatLocalDate(d);
+    }
+    function uid() {
+      if (crypto?.randomUUID) return crypto.randomUUID();
+      return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]));
+    }
+    function parseAmountToCents(str) {
+      const text = String(str ?? '').trim().replace(/[¥￥,\s]/g, '');
+      if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+      const [yuan, frac = ''] = text.split('.');
+      const cents = Number(yuan) * 100 + Number((frac + '00').slice(0, 2));
+      if (!Number.isSafeInteger(cents) || cents <= 0 || cents > 9999999999) return null;
+      return cents;
+    }
+    function formatCents(cents) {
+      const sign = cents < 0 ? '-' : '';
+      const abs = Math.abs(cents);
+      return `${sign}¥${Math.floor(abs / 100)}.${pad2(abs % 100)}`;
+    }
+    function clampNumber(n, min, max) { return Math.min(max, Math.max(min, n)); }
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function minuteMs(preset, phase) { return PRESETS[preset][phase] * 60 * 1000; }
+    function hexToRgb(hex) {
+      const n = Number.parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function rgba(hex, a) {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    function mulberry32(seed) {
+      return function rand() {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    // 2. Storage: persistence, hydration, strict import validation
+    function createDefaultState() {
+      const today = todayKey();
+      const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      return {
+        version: SCHEMA_VERSION,
+        ui: {
+          theme: 'light', palette: 'fire', calendarMonth: today.slice(0, 7), selectedDate: today,
+          taskScope: 'day', taskFilter: 'all', taskDraftDateMode: 'today', taskDraftCustomDate: today,
+          ledgerScope: 'day', ledgerFilter: 'all', ledgerDraftDateMode: 'today', ledgerDraftCustomDate: today
+        },
+        settings: { soundEnabled: true, ringAnimationEnabled: !reduced },
+        pomodoro: {
+          preset: 'cruise', phase: 'focus', status: 'idle', remainingMs: minuteMs('cruise', 'focus'),
+          endAt: null, activeTaskId: null, sessions: []
+        },
+        tasks: [],
+        ledger: []
+      };
+    }
+
+    function enumOr(value, list, fallback) { return list.includes(value) ? value : fallback; }
+    function boolOr(value, fallback) { return typeof value === 'boolean' ? value : fallback; }
+    function validIsoOr(value, fallback = null) {
+      if (typeof value !== 'string' || Number.isNaN(new Date(value).getTime())) return fallback;
+      return new Date(value).toISOString();
+    }
+
+    function normalizeTask(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(raw.id) || typeof raw.title !== 'string' || !raw.title.trim()) return null;
+      if (!isValidDateKey(raw.date)) return null;
+      return {
+        id: raw.id,
+        title: raw.title.trim().slice(0, 120),
+        date: raw.date,
+        completed: raw.completed === true,
+        pomodoroCount: Number.isSafeInteger(raw.pomodoroCount) && raw.pomodoroCount >= 0 ? raw.pomodoroCount : 0,
+        createdAt: validIsoOr(raw.createdAt, new Date().toISOString()),
+        completedAt: raw.completed ? validIsoOr(raw.completedAt, null) : null
+      };
+    }
+
+    function normalizeLedgerEntry(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(raw.id)) return null;
+      if (!['expense', 'income'].includes(raw.type)) return null;
+      if (!Number.isSafeInteger(raw.amountCents) || raw.amountCents <= 0) return null;
+      if (!isValidDateKey(raw.date)) return null;
+      if (!CATEGORIES[raw.type].includes(raw.category)) return null;
+      return {
+        id: raw.id,
+        type: raw.type,
+        amountCents: raw.amountCents,
+        category: raw.category,
+        note: typeof raw.note === 'string' ? raw.note.slice(0, 40) : '',
+        date: raw.date,
+        createdAt: validIsoOr(raw.createdAt, new Date().toISOString())
+      };
+    }
+
+    function normalizeSession(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const completedAt = validIsoOr(raw.completedAt, null);
+      if (!completedAt || typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(raw.id)) return null;
+      if (!PRESET_ORDER.includes(raw.preset)) return null;
+      return {
+        id: raw.id,
+        preset: raw.preset,
+        taskId: typeof raw.taskId === 'string' ? raw.taskId : null,
+        durationMin: Number.isFinite(raw.durationMin) && raw.durationMin > 0 ? raw.durationMin : PRESETS[raw.preset].focus,
+        completedAt
+      };
+    }
+
+    function validateAndNormalizeState(raw, { mode = 'hydrate' } = {}) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return { ok: false, error: '备份文件不是有效的状态对象' };
+      }
+      if (raw.version > SCHEMA_VERSION) {
+        return { ok: false, error: `备份版本 v${raw.version} 高于当前支持的 v${SCHEMA_VERSION}` };
+      }
+      if (mode === 'import') {
+        const required = ['version', 'ui', 'settings', 'pomodoro', 'tasks', 'ledger'];
+        const missing = required.filter(key => !(key in raw));
+        if (missing.length) return { ok: false, error: `备份缺少字段：${missing.join(', ')}` };
+        if (raw.version !== SCHEMA_VERSION) return { ok: false, error: '当前仅支持 v1 结构备份' };
+        if (!raw.ui || typeof raw.ui !== 'object' || !raw.settings || typeof raw.settings !== 'object' ||
+            !raw.pomodoro || typeof raw.pomodoro !== 'object' || !Array.isArray(raw.tasks) || !Array.isArray(raw.ledger) || !Array.isArray(raw.pomodoro.sessions)) {
+          return { ok: false, error: '备份顶层结构类型不正确' };
+        }
+      }
+
+      if (mode === 'import') {
+        const uiKeys = ['theme','palette','calendarMonth','selectedDate','taskScope','taskFilter','taskDraftDateMode','taskDraftCustomDate','ledgerScope','ledgerFilter','ledgerDraftDateMode','ledgerDraftCustomDate'];
+        const settingKeys = ['soundEnabled','ringAnimationEnabled'];
+        const pomoKeys = ['preset','phase','status','remainingMs','endAt','activeTaskId','sessions'];
+        const miss = [
+          ...uiKeys.filter(k => !(k in raw.ui)).map(k => `ui.${k}`),
+          ...settingKeys.filter(k => !(k in raw.settings)).map(k => `settings.${k}`),
+          ...pomoKeys.filter(k => !(k in raw.pomodoro)).map(k => `pomodoro.${k}`)
+        ];
+        if (miss.length) return { ok: false, error: `备份缺少字段：${miss.slice(0, 4).join(', ')}${miss.length > 4 ? ' 等' : ''}` };
+        const enumBad =
+          !['light', 'dark'].includes(raw.ui.theme) || !THEME_ORDER.includes(raw.ui.palette) ||
+          !['day', 'all'].includes(raw.ui.taskScope) || !['all', 'active', 'done'].includes(raw.ui.taskFilter) ||
+          !['today', 'tomorrow', 'custom'].includes(raw.ui.taskDraftDateMode) ||
+          !['day', 'month'].includes(raw.ui.ledgerScope) || !['all', 'expense', 'income'].includes(raw.ui.ledgerFilter) ||
+          !['today', 'custom'].includes(raw.ui.ledgerDraftDateMode) ||
+          !PRESET_ORDER.includes(raw.pomodoro.preset) || !PHASE_ORDER.includes(raw.pomodoro.phase) ||
+          !['idle', 'running', 'paused', 'finished'].includes(raw.pomodoro.status);
+        if (enumBad) return { ok: false, error: '备份中存在非法枚举值' };
+        if (!isValidMonthKey(raw.ui.calendarMonth) || !isValidDateKey(raw.ui.selectedDate) ||
+            !isValidDateKey(raw.ui.taskDraftCustomDate) || !isValidDateKey(raw.ui.ledgerDraftCustomDate)) {
+          return { ok: false, error: '备份中存在非法日期' };
+        }
+        if (typeof raw.settings.soundEnabled !== 'boolean' || typeof raw.settings.ringAnimationEnabled !== 'boolean' ||
+            !Number.isFinite(raw.pomodoro.remainingMs) || raw.pomodoro.remainingMs < 0 ||
+            !(raw.pomodoro.endAt === null || Number.isFinite(raw.pomodoro.endAt)) ||
+            !(raw.pomodoro.activeTaskId === null || typeof raw.pomodoro.activeTaskId === 'string')) {
+          return { ok: false, error: '备份中存在非法字段类型' };
+        }
+      }
+
+      const base = createDefaultState();
+      const srcUi = raw.ui && typeof raw.ui === 'object' ? raw.ui : {};
+      const srcSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+      const srcPomo = raw.pomodoro && typeof raw.pomodoro === 'object' ? raw.pomodoro : {};
+      const ui = {
+        ...base.ui,
+        theme: enumOr(srcUi.theme, ['light', 'dark'], base.ui.theme),
+        palette: enumOr(srcUi.palette, THEME_ORDER, base.ui.palette),
+        calendarMonth: isValidMonthKey(srcUi.calendarMonth) ? srcUi.calendarMonth : base.ui.calendarMonth,
+        selectedDate: isValidDateKey(srcUi.selectedDate) ? srcUi.selectedDate : base.ui.selectedDate,
+        taskScope: enumOr(srcUi.taskScope, ['day', 'all'], base.ui.taskScope),
+        taskFilter: enumOr(srcUi.taskFilter, ['all', 'active', 'done'], base.ui.taskFilter),
+        taskDraftDateMode: enumOr(srcUi.taskDraftDateMode, ['today', 'tomorrow', 'custom'], base.ui.taskDraftDateMode),
+        taskDraftCustomDate: isValidDateKey(srcUi.taskDraftCustomDate) ? srcUi.taskDraftCustomDate : base.ui.taskDraftCustomDate,
+        ledgerScope: enumOr(srcUi.ledgerScope, ['day', 'month'], base.ui.ledgerScope),
+        ledgerFilter: enumOr(srcUi.ledgerFilter, ['all', 'expense', 'income'], base.ui.ledgerFilter),
+        ledgerDraftDateMode: enumOr(srcUi.ledgerDraftDateMode, ['today', 'custom'], base.ui.ledgerDraftDateMode),
+        ledgerDraftCustomDate: isValidDateKey(srcUi.ledgerDraftCustomDate) ? srcUi.ledgerDraftCustomDate : base.ui.ledgerDraftCustomDate
+      };
+
+      const tasks = Array.isArray(raw.tasks) ? raw.tasks.map(normalizeTask).filter(Boolean) : [];
+      const ledger = Array.isArray(raw.ledger) ? raw.ledger.map(normalizeLedgerEntry).filter(Boolean) : [];
+      const sessions = Array.isArray(srcPomo.sessions) ? srcPomo.sessions.map(normalizeSession).filter(Boolean) : [];
+      const preset = enumOr(srcPomo.preset, PRESET_ORDER, base.pomodoro.preset);
+      const phase = enumOr(srcPomo.phase, PHASE_ORDER, base.pomodoro.phase);
+      const total = minuteMs(preset, phase);
+      const status = enumOr(srcPomo.status, ['idle', 'running', 'paused', 'finished'], base.pomodoro.status);
+      const rawRemaining = Number(srcPomo.remainingMs);
+      const remainingMs = Number.isFinite(rawRemaining) ? clampNumber(rawRemaining, 0, total) : total;
+      const rawEndAt = Number(srcPomo.endAt);
+      let activeTaskId = typeof srcPomo.activeTaskId === 'string' ? srcPomo.activeTaskId : null;
+      if (activeTaskId && !tasks.some(t => t.id === activeTaskId)) activeTaskId = null;
+
+      const strictListsOk = mode !== 'import' ||
+        (raw.tasks.length === tasks.length && raw.ledger.length === ledger.length && srcPomo.sessions.length === sessions.length);
+      if (!strictListsOk) return { ok: false, error: '备份中存在非法待办、流水或专注记录' };
+
+      const state = {
+        version: SCHEMA_VERSION,
+        ui,
+        settings: {
+          soundEnabled: boolOr(srcSettings.soundEnabled, base.settings.soundEnabled),
+          ringAnimationEnabled: boolOr(srcSettings.ringAnimationEnabled, base.settings.ringAnimationEnabled)
+        },
+        pomodoro: {
+          preset, phase, status, remainingMs,
+          endAt: status === 'running' && Number.isFinite(rawEndAt) ? rawEndAt : null,
+          activeTaskId,
+          sessions
+        },
+        tasks,
+        ledger
+      };
+      return { ok: true, state };
+    }
+
+    function loadState() {
+      try {
+        const text = localStorage.getItem(STORAGE_KEY);
+        if (!text) return createDefaultState();
+        const parsed = JSON.parse(text);
+        const result = validateAndNormalizeState(parsed, { mode: 'hydrate' });
+        return result.ok ? result.state : createDefaultState();
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch { return false; }
+    }
+
+    function parseImportJson(text) {
+      try { return { ok: true, raw: JSON.parse(text) }; }
+      catch { return { ok: false, error: '文件不是合法 JSON' }; }
+    }
+
+    function exportStateToJsonFile(state) {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `focus-ledger-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // 3. Store: single state tree, semantic actions, derived selectors
+    class Store {
+      constructor(initialState) {
+        this.state = initialState;
+        this.listeners = new Set();
+        this.persistWarningShown = false;
+        this.syncRoot();
+      }
+      getState() { return this.state; }
+      subscribe(listener) { this.listeners.add(listener); return () => this.listeners.delete(listener); }
+      syncRoot() {
+        document.documentElement.dataset.theme = this.state.ui.theme;
+        document.documentElement.dataset.palette = this.state.ui.palette;
+      }
+      commit(dirty, options = {}) {
+        if (!saveState(this.state) && !this.persistWarningShown) {
+          this.persistWarningShown = true;
+          showToast('浏览器存储不可用，本次数据可能无法保存');
+        }
+        this.syncRoot();
+        if (!options.silent) this.listeners.forEach(fn => fn(this.state, new Set(dirty)));
+      }
+      cyclePalette() {
+        const idx = THEME_ORDER.indexOf(this.state.ui.palette);
+        this.state.ui.palette = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+        this.commit(['header', 'pomodoro']);
+      }
+      toggleTheme() {
+        this.state.ui.theme = this.state.ui.theme === 'light' ? 'dark' : 'light';
+        this.commit(['header', 'pomodoro']);
+      }
+      setSetting(key, value) {
+        if (!(key in this.state.settings)) return;
+        this.state.settings[key] = Boolean(value);
+        this.commit(['settings', 'pomodoro']);
+      }
+      selectDate(dateStr) {
+        if (!isValidDateKey(dateStr)) return;
+        const today = todayKey();
+        const tomorrow = tomorrowKey();
+        this.state.ui.selectedDate = dateStr;
+        this.state.ui.calendarMonth = dateStr.slice(0, 7);
+        this.state.ui.taskScope = 'day';
+        this.state.ui.ledgerScope = 'day';
+        if (dateStr === today) {
+          this.state.ui.taskDraftDateMode = 'today';
+          this.state.ui.ledgerDraftDateMode = 'today';
+        } else {
+          this.state.ui.taskDraftDateMode = dateStr === tomorrow ? 'tomorrow' : 'custom';
+          this.state.ui.taskDraftCustomDate = dateStr;
+          this.state.ui.ledgerDraftDateMode = 'custom';
+          this.state.ui.ledgerDraftCustomDate = dateStr;
+        }
+        this.commit(['calendar', 'tasks', 'ledger']);
+      }
+      shiftCalendarMonth(delta) {
+        const [y, m] = this.state.ui.calendarMonth.split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        this.state.ui.calendarMonth = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+        this.commit(['calendar']);
+      }
+      jumpToday() { this.selectDate(todayKey()); }
+      cyclePreset() {
+        const idx = PRESET_ORDER.indexOf(this.state.pomodoro.preset);
+        this.state.pomodoro.preset = PRESET_ORDER[(idx + 1) % PRESET_ORDER.length];
+        this.commit(['pomodoro']);
+      }
+      setPhase(phase) {
+        if (!PHASE_ORDER.includes(phase)) return;
+        this.state.pomodoro.phase = phase;
+        this.commit(['pomodoro']);
+      }
+      setPomodoroState(patch, dirty = ['pomodoro']) {
+        Object.assign(this.state.pomodoro, patch);
+        this.commit(dirty);
+      }
+      recordFocusSession(completedAtIso) {
+        const p = this.state.pomodoro;
+        const durationMin = PRESETS[p.preset].focus;
+        p.sessions.push({ id: uid(), preset: p.preset, taskId: p.activeTaskId, durationMin, completedAt: completedAtIso });
+        const task = this.state.tasks.find(t => t.id === p.activeTaskId);
+        if (task) task.pomodoroCount += 1;
+        this.commit(['pomodoro', 'tasks', 'calendar']);
+      }
+      bindTask(taskId) {
+        this.state.pomodoro.activeTaskId = taskId && this.state.tasks.some(t => t.id === taskId) ? taskId : null;
+        this.commit(['pomodoro', 'tasks']);
+      }
+      addTask(title, date) {
+        const clean = String(title || '').trim();
+        if (!clean || !isValidDateKey(date)) return null;
+        const task = { id: uid(), title: clean.slice(0, 120), date, completed: false, pomodoroCount: 0, createdAt: new Date().toISOString(), completedAt: null };
+        this.state.tasks.push(task);
+        this.commit(['tasks', 'calendar']);
+        return task;
+      }
+      toggleTask(id) {
+        const task = this.state.tasks.find(t => t.id === id);
+        if (!task) return;
+        task.completed = !task.completed;
+        task.completedAt = task.completed ? new Date().toISOString() : null;
+        this.commit(['tasks', 'calendar']);
+      }
+      updateTaskTitle(id, title) {
+        const task = this.state.tasks.find(t => t.id === id);
+        const clean = String(title || '').trim();
+        if (!task || !clean) return false;
+        task.title = clean.slice(0, 120);
+        this.commit(['tasks']);
+        return true;
+      }
+      deleteTask(id) {
+        const before = this.state.tasks.length;
+        this.state.tasks = this.state.tasks.filter(t => t.id !== id);
+        if (before === this.state.tasks.length) return;
+        if (this.state.pomodoro.activeTaskId === id) this.state.pomodoro.activeTaskId = null;
+        this.commit(['tasks', 'calendar', 'pomodoro']);
+      }
+      clearDoneTasks() {
+        const before = this.state.tasks.length;
+        const doneIds = new Set(this.state.tasks.filter(t => t.completed).map(t => t.id));
+        this.state.tasks = this.state.tasks.filter(t => !t.completed);
+        if (before === this.state.tasks.length) return false;
+        if (doneIds.has(this.state.pomodoro.activeTaskId)) this.state.pomodoro.activeTaskId = null;
+        this.commit(['tasks', 'calendar', 'pomodoro']);
+        return true;
+      }
+      setTaskUi(patch) {
+        Object.assign(this.state.ui, patch);
+        this.commit(['tasks']);
+      }
+      addLedgerEntry(draft) {
+        if (!['expense', 'income'].includes(draft.type)) return null;
+        if (!Number.isSafeInteger(draft.amountCents) || draft.amountCents <= 0) return null;
+        if (!isValidDateKey(draft.date) || !CATEGORIES[draft.type].includes(draft.category)) return null;
+        const entry = { id: uid(), type: draft.type, amountCents: draft.amountCents, category: draft.category, note: String(draft.note || '').trim().slice(0, 40), date: draft.date, createdAt: new Date().toISOString() };
+        this.state.ledger.push(entry);
+        this.commit(['ledger', 'calendar']);
+        return entry;
+      }
+      deleteLedgerEntry(id) {
+        const before = this.state.ledger.length;
+        this.state.ledger = this.state.ledger.filter(e => e.id !== id);
+        if (before !== this.state.ledger.length) this.commit(['ledger', 'calendar']);
+      }
+      setLedgerUi(patch) {
+        Object.assign(this.state.ui, patch);
+        this.commit(['ledger']);
+      }
+      replaceState(nextState) {
+        this.state = nextState;
+        this.commit(['header', 'settings', 'pomodoro', 'calendar', 'tasks', 'ledger']);
+      }
+      resetAllData() {
+        this.replaceState(createDefaultState());
+      }
+    }
+
+    function resolveTaskDraftDate(ui) {
+      if (ui.taskDraftDateMode === 'tomorrow') return tomorrowKey();
+      if (ui.taskDraftDateMode === 'custom') return ui.taskDraftCustomDate;
+      return todayKey();
+    }
+    function resolveLedgerDraftDate(ui) {
+      if (ui.ledgerDraftDateMode === 'custom') return ui.ledgerDraftCustomDate;
+      return todayKey();
+    }
+    function getMonthDayStatsMap(state, ym) {
+      const map = new Map();
+      const ensure = date => {
+        if (!map.has(date)) map.set(date, { hasActiveTask: false, expenseCents: 0, hasLedger: false, focusCount: 0, focusMin: 0, taskDone: 0, taskTotal: 0, incomeCents: 0 });
+        return map.get(date);
+      };
+      state.tasks.forEach(t => {
+        if (!t.date.startsWith(ym)) return;
+        const s = ensure(t.date);
+        s.taskTotal += 1;
+        if (t.completed) s.taskDone += 1; else s.hasActiveTask = true;
+      });
+      state.ledger.forEach(e => {
+        if (!e.date.startsWith(ym)) return;
+        const s = ensure(e.date);
+        s.hasLedger = true;
+        if (e.type === 'expense') s.expenseCents += e.amountCents; else s.incomeCents += e.amountCents;
+      });
+      state.pomodoro.sessions.forEach(ses => {
+        const date = localDateKeyFromIso(ses.completedAt);
+        if (!date || !date.startsWith(ym)) return;
+        const s = ensure(date);
+        s.focusCount += 1;
+        s.focusMin += ses.durationMin;
+      });
+      return map;
+    }
+    function getDayStats(state, date) {
+      const stat = { hasActiveTask: false, expenseCents: 0, hasLedger: false, focusCount: 0, focusMin: 0, taskDone: 0, taskTotal: 0, incomeCents: 0 };
+      state.tasks.forEach(t => {
+        if (t.date !== date) return;
+        stat.taskTotal += 1;
+        if (t.completed) stat.taskDone += 1; else stat.hasActiveTask = true;
+      });
+      state.ledger.forEach(e => {
+        if (e.date !== date) return;
+        stat.hasLedger = true;
+        if (e.type === 'expense') stat.expenseCents += e.amountCents; else stat.incomeCents += e.amountCents;
+      });
+      state.pomodoro.sessions.forEach(ses => {
+        if (localDateKeyFromIso(ses.completedAt) !== date) return;
+        stat.focusCount += 1;
+        stat.focusMin += ses.durationMin;
+      });
+      return stat;
+    }
+
+    function heatLevelForDay(stat) {
+      if (!stat || !stat.hasLedger) return 0;
+      if (stat.expenseCents <= HEATMAP_THRESHOLDS_CENTS[0]) return 1;
+      if (stat.expenseCents <= HEATMAP_THRESHOLDS_CENTS[1]) return 2;
+      return 3;
+    }
+    function getTodayFocusSummary(state) {
+      const today = todayKey();
+      let count = 0, minutes = 0;
+      state.pomodoro.sessions.forEach(s => {
+        if (localDateKeyFromIso(s.completedAt) === today) { count += 1; minutes += s.durationMin; }
+      });
+      return { count, minutes };
+    }
+    function getLedgerStats(entries) {
+      let expense = 0, income = 0;
+      const expenseCats = new Map(), incomeCats = new Map();
+      entries.forEach(e => {
+        if (e.type === 'expense') {
+          expense += e.amountCents;
+          expenseCats.set(e.category, (expenseCats.get(e.category) || 0) + e.amountCents);
+        } else {
+          income += e.amountCents;
+          incomeCats.set(e.category, (incomeCats.get(e.category) || 0) + e.amountCents);
+        }
+      });
+      const useExpense = expense > 0 || income === 0;
+      const cats = Array.from((useExpense ? expenseCats : incomeCats).entries()).sort((a, b) => b[1] - a[1]);
+      const denom = useExpense ? expense : income;
+      return { expense, income, balance: income - expense, cats, denom, mode: useExpense ? 'expense' : 'income' };
+    }
+
+    // 4. TimerEngine: endAt countdown, single rAF, outer fading ring, recovery, audio
+    class TimerEngine {
+      constructor(store, scene) {
+        this.store = store;
+        this.scene = scene;
+        this.rafId = null;
+        this.dueTimer = null;
+        this.lastRafTs = 0;
+        this.lastDisplaySec = null;
+        this.audioCtx = null;
+        this.lastPreset = null;
+        this.lastPhase = null;
+        this.lastStatus = null;
+        this.lastPalette = null;
+        this.lastTheme = null;
+        this.lastAnimEnabled = null;
+        this.outerCanvas = document.getElementById('ring-outer-canvas');
+        this.outerCtx = this.outerCanvas.getContext('2d');
+        this.displayEl = document.getElementById('timer-display');
+        this.statusEl = document.getElementById('timer-status');
+        this.toggleBtn = document.getElementById('btn-timer-toggle');
+      }
+      totalMs() {
+        const p = this.store.getState().pomodoro;
+        return minuteMs(p.preset, p.phase);
+      }
+      init() {
+        this.resizeOuter();
+        if ('ResizeObserver' in window) new ResizeObserver(() => this.resizeOuter()).observe(this.outerCanvas);
+        else window.addEventListener('resize', () => this.resizeOuter());
+        document.addEventListener('visibilitychange', () => this.handleVisibility());
+        const p = this.store.getState().pomodoro;
+        if (p.status === 'running' && Number.isFinite(p.endAt)) {
+          if (p.endAt <= Date.now()) this.finish(p.endAt, { silent: true, restore: true });
+          else {
+            p.remainingMs = Math.max(0, p.endAt - Date.now());
+            this.startLoop();
+          }
+        }
+        this.lastPreset = p.preset;
+        this.lastPhase = p.phase;
+        this.lastStatus = this.store.getState().pomodoro.status;
+        this.renderStaticFrame();
+        this.syncDisplay(true);
+      }
+      resizeOuter() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = this.outerCanvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        if (this.outerCanvas.width !== Math.round(w * dpr) || this.outerCanvas.height !== Math.round(h * dpr)) {
+          this.outerCanvas.width = Math.round(w * dpr);
+          this.outerCanvas.height = Math.round(h * dpr);
+        }
+        this.outerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.outerSize = { w, h };
+        this.drawOuterRing(this.currentProgress());
+      }
+      cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+      currentProgress() {
+        const p = this.store.getState().pomodoro;
+        const total = this.totalMs();
+        if (p.status === 'finished') return 0;
+        if (p.status === 'running' && Number.isFinite(p.endAt)) return clampNumber((p.endAt - Date.now()) / total, 0, 1);
+        return clampNumber((p.remainingMs || total) / total, 0, 1);
+      }
+      drawOuterRing(progress) {
+        const ctx = this.outerCtx;
+        const size = this.outerSize || { w: this.outerCanvas.clientWidth || 220, h: this.outerCanvas.clientHeight || 220 };
+        const w = size.w, h = size.h;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const lineWidth = w >= 210 ? 4.5 : 4;
+        const radius = Math.min(w, h) / 2 - lineWidth / 2 - 1.5;
+        const start = -Math.PI / 2;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = lineWidth;
+        ctx.strokeStyle = this.cssVar('--ring-track') || 'rgba(0,0,0,.1)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        if (progress <= 0) return;
+        const theta = progress * Math.PI * 2;
+        const accent = this.cssVar('--accent') || '#999';
+        const glow = this.cssVar('--accent-glow') || accent;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = accent;
+        if (progress >= 0.999) {
+          // The idle/reset state must be a truly full ring, without a faded seam.
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          return;
+        }
+        const fade = Math.min(theta * 0.25, Math.PI * 22 / 180);
+        const solid = Math.max(0, theta - fade);
+        if (solid > 0.002) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, start, start + solid);
+          ctx.stroke();
+        }
+        const steps = 14;
+        for (let i = 0; i < steps; i++) {
+          const a0 = start + solid + fade * (i / steps);
+          const a1 = start + solid + fade * ((i + 1) / steps) + 0.004;
+          ctx.globalAlpha = Math.max(0, 1 - (i + 0.5) / steps);
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, a0, a1);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+      ensureAudio() {
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          if (!this.audioCtx) this.audioCtx = new AudioCtor();
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+          return this.audioCtx;
+        } catch { return null; }
+      }
+      playChime() {
+        if (!this.store.getState().settings.soundEnabled) return;
+        const ctx = this.ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          const harmonic = ctx.createOscillator();
+          harmonic.type = 'sine';
+          harmonic.frequency.setValueAtTime(1174.66, now);
+          const hgain = ctx.createGain();
+          hgain.gain.value = 0.18;
+          osc.connect(gain);
+          harmonic.connect(hgain);
+          hgain.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now); harmonic.start(now);
+          osc.stop(now + 0.72); harmonic.stop(now + 0.72);
+          osc.onended = () => { osc.disconnect(); harmonic.disconnect(); hgain.disconnect(); gain.disconnect(); };
+        } catch {}
+      }
+      start() {
+        const p = this.store.getState().pomodoro;
+        if (p.status === 'running') return;
+        const total = this.totalMs();
+        const base = p.status === 'paused' ? Math.max(1, p.remainingMs) : total;
+        this.ensureAudio();
+        this.store.setPomodoroState({ status: 'running', remainingMs: base, endAt: Date.now() + base });
+        this.startLoop();
+      }
+      pause() {
+        const p = this.store.getState().pomodoro;
+        if (p.status !== 'running' || !Number.isFinite(p.endAt)) return;
+        const remaining = Math.max(0, p.endAt - Date.now());
+        this.stopLoop();
+        this.store.setPomodoroState({ status: 'paused', remainingMs: remaining, endAt: null });
+        this.drawOuterRing(this.currentProgress());
+        this.syncDisplay(true);
+      }
+      toggle() {
+        const p = this.store.getState().pomodoro;
+        if (p.status === 'running') this.pause(); else this.start();
+      }
+      reset() {
+        const total = this.totalMs();
+        this.stopLoop();
+        this.store.setPomodoroState({ status: 'idle', remainingMs: total, endAt: null });
+        this.renderStaticFrame();
+        this.drawOuterRing(1);
+        this.syncDisplay(true);
+      }
+      resetForConfig() {
+        this.reset();
+      }
+      finish(dueEndAt = Date.now(), { silent = false } = {}) {
+        const state = this.store.getState();
+        const p = state.pomodoro;
+        this.stopLoop();
+        p.status = 'finished';
+        p.remainingMs = 0;
+        p.endAt = null;
+        if (p.phase === 'focus') this.store.recordFocusSession(new Date(dueEndAt).toISOString());
+        else this.store.commit(['pomodoro']);
+        if (!silent) this.playChime();
+        this.drawOuterRing(0);
+        this.syncDisplay(true);
+      }
+      startLoop() {
+        this.stopLoop();
+        const p = this.store.getState().pomodoro;
+        if (p.status !== 'running' || !Number.isFinite(p.endAt)) return;
+        this.lastRafTs = performance.now();
+        const tick = ts => {
+          const state = this.store.getState();
+          const pomo = state.pomodoro;
+          if (pomo.status !== 'running' || !Number.isFinite(pomo.endAt)) { this.stopLoop(); return; }
+          const now = Date.now();
+          const remaining = Math.max(0, pomo.endAt - now);
+          if (remaining <= 0) { this.finish(pomo.endAt); return; }
+          pomo.remainingMs = remaining;
+          const dtSec = Math.min(Math.max((ts - this.lastRafTs) / 1000, 0), 0.05);
+          this.lastRafTs = ts;
+          this.drawOuterRing(clampNumber(remaining / this.totalMs(), 0, 1));
+          if (state.settings.ringAnimationEnabled) this.scene.step(dtSec);
+          this.syncDisplay(false);
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+        clearTimeout(this.dueTimer);
+        this.dueTimer = setTimeout(() => {
+          const pomo = this.store.getState().pomodoro;
+          if (pomo.status === 'running' && Number.isFinite(pomo.endAt) && pomo.endAt <= Date.now()) this.finish(pomo.endAt);
+        }, Math.max(30, p.endAt - Date.now() + 30));
+      }
+      stopLoop() {
+        if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        clearTimeout(this.dueTimer);
+        this.dueTimer = null;
+      }
+      handleVisibility() {
+        if (document.visibilityState !== 'visible') return;
+        const p = this.store.getState().pomodoro;
+        if (p.status === 'running' && Number.isFinite(p.endAt)) {
+          if (p.endAt <= Date.now()) this.finish(p.endAt);
+          else {
+            this.lastRafTs = performance.now();
+            this.drawOuterRing(this.currentProgress());
+            this.syncDisplay(true);
+          }
+        }
+      }
+      handleStoreUpdate() {
+        const p = this.store.getState().pomodoro;
+        if (p.preset !== this.lastPreset || p.phase !== this.lastPhase) {
+          this.lastPreset = p.preset;
+          this.lastPhase = p.phase;
+          this.resetForConfig();
+          return;
+        }
+        if (p.status !== this.lastStatus) {
+          const prev = this.lastStatus;
+          this.lastStatus = p.status;
+          if (p.status === 'running' && prev !== 'running') this.startLoop();
+          if (p.status !== 'running' && prev === 'running') this.stopLoop();
+        }
+        // Keep the scene palette/theme in sync even while running; renderStaticFrame
+        // only paints a static frame when the timer is not actively animating.
+        this.renderStaticFrame();
+        if (p.status !== 'running') {
+          if (p.status === 'finished') this.drawOuterRing(0);
+          else this.drawOuterRing(this.currentProgress());
+        }
+        this.syncDisplay(true);
+      }
+      renderStaticFrame() {
+        const s = this.store.getState();
+        const p = s.pomodoro;
+        this.scene.setTheme(s.ui.palette, s.ui.theme);
+        const runningAnimated = p.status === 'running' && s.settings.ringAnimationEnabled;
+        const themeChanged = this.lastPalette !== s.ui.palette || this.lastTheme !== s.ui.theme;
+        const animChanged = this.lastAnimEnabled !== s.settings.ringAnimationEnabled;
+        if (!runningAnimated) {
+          if (!s.settings.ringAnimationEnabled || p.status === 'idle' || !this.scene.hasDrawn) {
+            this.scene.renderStatic();
+          } else if (themeChanged || animChanged) {
+            // Paused/finished frames normally stay frozen untouched; only repaint the
+            // same frame when palette, brightness, or the animation preference changes.
+            this.scene.renderCurrent();
+          }
+        }
+        this.lastPalette = s.ui.palette;
+        this.lastTheme = s.ui.theme;
+        this.lastAnimEnabled = s.settings.ringAnimationEnabled;
+      }
+      statusLabel(status) {
+        return { idle: '准备就绪', running: '进行中', paused: '已暂停', finished: '已完成' }[status] || '准备就绪';
+      }
+      syncDisplay(force) {
+        const state = this.store.getState();
+        const p = state.pomodoro;
+        const total = this.totalMs();
+        const remaining = p.status === 'running' && Number.isFinite(p.endAt) ? Math.max(0, p.endAt - Date.now()) : (p.status === 'idle' ? total : p.remainingMs);
+        const sec = Math.ceil(remaining / 1000);
+        if (!force && sec === this.lastDisplaySec) return;
+        this.lastDisplaySec = sec;
+        const mm = pad2(Math.floor(sec / 60));
+        const ss = pad2(sec % 60);
+        this.displayEl.textContent = `${mm}:${ss}`;
+        this.statusEl.textContent = `${PHASE_LABELS[p.phase]} · ${this.statusLabel(p.status)}`;
+        this.toggleBtn.textContent = p.status === 'running' ? '暂停' : (p.status === 'paused' ? '继续' : (p.status === 'finished' ? '再来一次' : '开始'));
+        document.title = p.status === 'running' ? `${mm}:${ss} ${PHASE_LABELS[p.phase]} · focus-ledger` : 'focus-ledger';
+      }
+    }
+
+    // 5. RingSceneEngine: deterministic procedural nature scenes
+    const SCENE_PALETTES = {
+      fire: {
+        light: { sky1: '#4A1F1D', sky2: '#160B0C', flame1: '#7A1714', flame2: '#E45724', flame3: '#FFD36A', spark: '#FFD98A', ground: '#26100D' },
+        dark: { sky1: '#381313', sky2: '#0B0608', flame1: '#8F1D16', flame2: '#F06B2C', flame3: '#FFE08A', spark: '#FFE3A0', ground: '#170A08' }
+      },
+      danxia: {
+        light: { sky1: '#F8B66E', sky2: '#D35E37', rock1: '#8E3425', rock2: '#B65332', rock3: '#D77A48', beam: '#FFE3A8' },
+        dark: { sky1: '#7A332E', sky2: '#25101A', rock1: '#4D1E24', rock2: '#743026', rock3: '#A85334', beam: '#EAA66E' }
+      },
+      desert: {
+        light: { sky1: '#F7DB93', sky2: '#D7A84D', sand1: '#B9822F', sand2: '#D9AA4E', sand3: '#F0CC7B', line: '#FFF0B8' },
+        dark: { sky1: '#8A642C', sky2: '#35210F', sand1: '#5C3917', sand2: '#92651F', sand3: '#C39235', line: '#E7C66E' }
+      },
+      forest: {
+        light: { sky1: '#C9E2BC', sky2: '#689B70', bamboo1: '#315F3D', bamboo2: '#4D8650', bamboo3: '#78A95F', leaf: '#244B32' },
+        dark: { sky1: '#3C6A50', sky2: '#0D1B17', bamboo1: '#173625', bamboo2: '#315F3D', bamboo3: '#58885A', leaf: '#10271B' }
+      },
+      mist: {
+        light: { sky1: '#D8ECEA', sky2: '#7FAEAF', mountain1: '#2F626A', mountain2: '#55858A', mountain3: '#86AEB0', fog: '#F3FAF8' },
+        dark: { sky1: '#476F74', sky2: '#102326', mountain1: '#142F36', mountain2: '#2A5961', mountain3: '#4A7B80', fog: '#A9CFCC' }
+      },
+      deepblue: {
+        light: { sky1: '#A9D4EA', sky2: '#2E6C9E', wave1: '#173F68', wave2: '#2B6598', wave3: '#5C9CC7', foam: '#EAF8FF' },
+        dark: { sky1: '#1E527B', sky2: '#071627', wave1: '#071626', wave2: '#174B77', wave3: '#367AAE', foam: '#BDEAFF' }
+      },
+      lavender: {
+        light: { sky1: '#DCC7EF', sky2: '#8A63A8', stem: '#476C4A', flower1: '#6D3F96', flower2: '#9E75C8', flower3: '#C5A5E4' },
+        dark: { sky1: '#60427F', sky2: '#191226', stem: '#2E4D34', flower1: '#4B2A72', flower2: '#8558B8', flower3: '#B993DC' }
+      }
+    };
+    const STATIC_PHASE = { fire: 2.4, danxia: 4.8, desert: 3.2, forest: 1.6, mist: 5.5, deepblue: 2.8, lavender: 3.7 };
+
+    function fillSky(ctx, size, top, bottom) {
+      const g = ctx.createLinearGradient(0, 0, 0, size);
+      g.addColorStop(0, top);
+      g.addColorStop(1, bottom);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+    }
+    function smoothNoise(x, seed = 0) {
+      return Math.sin(x * 1.7 + seed) * 0.55 + Math.sin(x * 3.1 + seed * 1.7) * 0.3 + Math.sin(x * 5.3 + seed * 2.3) * 0.15;
+    }
+    function pathFromPoints(ctx, pts, size, bottomY) {
+      ctx.beginPath();
+      ctx.moveTo(0, bottomY);
+      pts.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.lineTo(size, bottomY);
+      ctx.closePath();
+    }
+    function drawMountainLayer(ctx, size, baseY, amp, color, seed, t, drift) {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const x = i / 24 * size;
+        const n = smoothNoise(i / 24 * 3.2 + drift, seed);
+        pts.push([x, baseY - amp * (0.45 + 0.55 * (n + 1) / 2)]);
+      }
+      pathFromPoints(ctx, pts, size, size + 4);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    function waveY(x, size, base, amp, freq, phase) {
+      return base + Math.sin((x / size) * Math.PI * 2 * freq + phase) * amp + Math.sin((x / size) * Math.PI * 2 * (freq * 2.1) + phase * 0.7) * amp * 0.28;
+    }
+    function drawWaveLayer(ctx, size, base, amp, freq, phase, color, foamColor, foam) {
+      ctx.beginPath();
+      ctx.moveTo(0, size + 4);
+      const pts = [];
+      for (let i = 0; i <= 42; i++) {
+        const x = i / 42 * size;
+        const y = waveY(x, size, base, amp, freq, phase);
+        pts.push([x, y]);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(size, size + 4);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (foam) {
+        ctx.strokeStyle = foamColor;
+        ctx.lineWidth = Math.max(1, size * 0.006);
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        for (let i = 3; i < pts.length - 3; i += 6) {
+          const [x, y] = pts[i];
+          const slope = pts[i + 1][1] - pts[i - 1][1];
+          if (slope < -amp * 0.05) {
+            ctx.moveTo(x - size * 0.025, y - 1);
+            ctx.quadraticCurveTo(x, y - size * 0.015, x + size * 0.025, y);
+          }
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function buildScenePool(palette) {
+      const rand = mulberry32(THEME_ORDER.indexOf(palette) * 101 + 17);
+      const pool = { sparks: [], grass: [], bamboo: [], sand: [], flowers: [] };
+      for (let i = 0; i < 24; i++) pool.sparks.push({ x: 0.22 + rand() * 0.56, phase: rand(), speed: 0.45 + rand() * 0.55, sway: rand() * 2 - 1, size: 0.8 + rand() * 1.6 });
+      for (let i = 0; i < 15; i++) pool.bamboo.push({ x: 0.06 + rand() * 0.88, h: 0.52 + rand() * 0.42, w: 0.012 + rand() * 0.015, layer: i % 3, phase: rand() * 6.28, leaves: 2 + Math.floor(rand() * 3) });
+      for (let i = 0; i < 18; i++) pool.sand.push({ x: rand(), y: 0.56 + rand() * 0.34, len: 0.04 + rand() * 0.08, speed: 0.04 + rand() * 0.06, phase: rand() });
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 15; i++) pool.flowers.push({ row, x: (i + 0.2 + rand() * 0.6) / 15, h: 0.11 + row * 0.055 + rand() * 0.035, phase: rand() * 6.28, size: 0.7 + rand() * 0.6 });
+      }
+      return pool;
+    }
+
+    const SCENES = {
+      fire(ctx, size, t, pal, pool) {
+        ctx.fillStyle = pal.ground;
+        ctx.fillRect(0, size * 0.78, size, size * 0.24);
+        // Layered Bezier flame tongues
+        const flames = [
+          { color: pal.flame1, base: 0.82, height: 0.45, width: 0.56, phase: 0 },
+          { color: pal.flame2, base: 0.84, height: 0.37, width: 0.42, phase: 1.7 },
+          { color: pal.flame3, base: 0.86, height: 0.28, width: 0.27, phase: 3.2 }
+        ];
+        flames.forEach((f, layer) => {
+          const cx = size / 2;
+          const baseY = size * f.base;
+          const h = size * f.height * (1 + 0.06 * Math.sin(t * 3.1 + f.phase));
+          const w = size * f.width;
+          const sway = Math.sin(t * 2.2 + f.phase) * size * 0.018;
+          ctx.beginPath();
+          ctx.moveTo(cx - w / 2, baseY);
+          ctx.bezierCurveTo(cx - w * 0.48 + sway, baseY - h * 0.42, cx - w * 0.16 + sway * 2, baseY - h * 0.72, cx + sway, baseY - h);
+          ctx.bezierCurveTo(cx + w * 0.18 + sway * 1.4, baseY - h * 0.66, cx + w * 0.5 - sway, baseY - h * 0.38, cx + w / 2, baseY);
+          ctx.closePath();
+          ctx.globalAlpha = layer === 0 ? 0.95 : 0.88;
+          ctx.fillStyle = f.color;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        // Rising sparks
+        pool.sparks.forEach(s => {
+          const cycle = (t * s.speed * 0.22 + s.phase) % 1;
+          const x = size * (s.x + Math.sin(t * 1.7 + s.phase * 6.28) * 0.025 * s.sway);
+          const y = size * (0.78 - cycle * 0.58);
+          const alpha = Math.sin(cycle * Math.PI) * 0.75;
+          ctx.fillStyle = rgba(pal.spark.startsWith('#') ? pal.spark : '#FFD98A', alpha);
+          ctx.beginPath();
+          ctx.arc(x, y, s.size * size / 196, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      },
+
+      danxia(ctx, size, t, pal) {
+        // Moving sunset beams
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 3; i++) {
+          const x0 = size * (0.12 + i * 0.26 + Math.sin(t * 0.16 + i) * 0.035);
+          const g = ctx.createLinearGradient(x0, 0, x0 + size * 0.18, size);
+          g.addColorStop(0, rgba(pal.beam, 0.24 + 0.06 * Math.sin(t * 0.5 + i)));
+          g.addColorStop(1, rgba(pal.beam, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(x0, 0);
+          ctx.lineTo(x0 + size * 0.11, 0);
+          ctx.lineTo(x0 + size * 0.27, size);
+          ctx.lineTo(x0 + size * 0.11, size);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+        // Danxia flat-top silhouettes, far to near
+        const layers = [
+          { y: 0.52, h: 0.12, color: pal.rock3, seed: 1.2 },
+          { y: 0.62, h: 0.16, color: pal.rock2, seed: 2.4 },
+          { y: 0.73, h: 0.19, color: pal.rock1, seed: 3.6 },
+          { y: 0.84, h: 0.17, color: pal.rock1, seed: 4.8 }
+        ];
+        layers.forEach((L, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(0, size + 4);
+          for (let i = 0; i <= 16; i++) {
+            const x = i / 16 * size;
+            const plateau = smoothNoise(i * 0.42, L.seed) * 0.5 + 0.5;
+            const y = size * (L.y - L.h * plateau * (idx === 3 ? 0.65 : 1));
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(size, size + 4);
+          ctx.closePath();
+          ctx.globalAlpha = idx === 0 ? 0.78 : 0.92;
+          ctx.fillStyle = L.color;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      },
+
+      desert(ctx, size, t, pal, pool) {
+        const dunes = [
+          { base: 0.55, amp: 0.07, color: pal.sand3, seed: 0.5 },
+          { base: 0.66, amp: 0.09, color: pal.sand2, seed: 1.7 },
+          { base: 0.78, amp: 0.1, color: pal.sand1, seed: 3.1 },
+          { base: 0.9, amp: 0.08, color: pal.sand1, seed: 4.4 }
+        ];
+        dunes.forEach((d, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(0, size + 4);
+          for (let i = 0; i <= 30; i++) {
+            const x = i / 30 * size;
+            const y = size * d.base + smoothNoise(i / 30 * 2.4 + Math.sin(t * 0.08) * 0.03, d.seed) * size * d.amp;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(size, size + 4);
+          ctx.closePath();
+          ctx.globalAlpha = idx === 0 ? 0.82 : 0.94;
+          ctx.fillStyle = d.color;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        // Wind-blown sand threads
+        ctx.strokeStyle = rgba(pal.line, 0.42);
+        ctx.lineWidth = Math.max(0.7, size * 0.004);
+        ctx.lineCap = 'round';
+        pool.sand.forEach(s => {
+          const x = ((s.x + t * s.speed) % 1.25 - 0.12) * size;
+          const y = size * s.y + Math.sin(t * 1.2 + s.phase * 6.28) * size * 0.006;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + size * s.len * 0.5, y - size * 0.012, x + size * s.len, y - size * 0.004);
+          ctx.stroke();
+        });
+      },
+
+      forest(ctx, size, t, pal, pool) {
+        // Bamboo stalks in depth layers
+        pool.bamboo.forEach(b => {
+          const baseX = size * b.x;
+          const baseY = size * 0.98;
+          const h = size * b.h;
+          const width = size * b.w;
+          const wind = Math.sin(t * 1.4 + b.x * 3.2 + b.phase) * size * (0.012 + b.layer * 0.004);
+          const color = [pal.bamboo1, pal.bamboo2, pal.bamboo3][b.layer];
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.78 + b.layer * 0.08;
+          ctx.beginPath();
+          ctx.moveTo(baseX, baseY);
+          ctx.quadraticCurveTo(baseX + wind * 0.45, baseY - h * 0.55, baseX + wind, baseY - h);
+          ctx.stroke();
+          // Bamboo joints
+          ctx.lineWidth = Math.max(0.6, width * 0.22);
+          for (let j = 1; j < 6; j++) {
+            const yy = baseY - h * j / 6;
+            const xx = baseX + wind * (j / 6) ** 1.4;
+            ctx.beginPath();
+            ctx.moveTo(xx - width * 0.58, yy);
+            ctx.lineTo(xx + width * 0.58, yy);
+            ctx.stroke();
+          }
+          // Leaf clusters near the top
+          ctx.fillStyle = rgba(pal.leaf, 0.78);
+          for (let k = 0; k < b.leaves; k++) {
+            const yy = baseY - h * (0.72 + k * 0.08);
+            const xx = baseX + wind * (0.72 + k * 0.08) + (k % 2 ? -1 : 1) * width * 1.1;
+            ctx.beginPath();
+            ctx.ellipse(xx, yy, width * 2.2, width * 0.72, (k % 2 ? -0.55 : 0.55) + wind * 0.01, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.globalAlpha = 1;
+      },
+
+      mist(ctx, size, t, pal) {
+        drawMountainLayer(ctx, size, size * 0.58, size * 0.26, rgba(pal.mountain3, 0.68), 1.1, t, 0);
+        drawMountainLayer(ctx, size, size * 0.68, size * 0.3, rgba(pal.mountain2, 0.78), 2.7, t, 0.3);
+        drawMountainLayer(ctx, size, size * 0.8, size * 0.34, rgba(pal.mountain1, 0.88), 4.3, t, 0.7);
+        // Translucent drifting fog bands
+        for (let i = 0; i < 3; i++) {
+          const y = size * (0.43 + i * 0.15);
+          const speed = (i % 2 ? -1 : 1) * (0.018 + i * 0.008);
+          const xoff = ((t * speed) % 1 + 1) % 1 * size;
+          const g = ctx.createLinearGradient(0, y - size * 0.035, 0, y + size * 0.035);
+          g.addColorStop(0, rgba(pal.fog, 0));
+          g.addColorStop(0.5, rgba(pal.fog, 0.3 - i * 0.04));
+          g.addColorStop(1, rgba(pal.fog, 0));
+          ctx.fillStyle = g;
+          for (const shift of [-size, 0, size]) {
+            ctx.beginPath();
+            ctx.ellipse(xoff + shift + size * 0.2, y, size * 0.55, size * 0.045, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      },
+
+      deepblue(ctx, size, t, pal) {
+        drawWaveLayer(ctx, size, size * 0.48, size * 0.025, 1.6, t * 0.9, rgba(pal.wave3, 0.72), pal.foam, false);
+        drawWaveLayer(ctx, size, size * 0.62, size * 0.04, 1.9, t * 1.2 + 1.3, rgba(pal.wave2, 0.84), pal.foam, false);
+        drawWaveLayer(ctx, size, size * 0.76, size * 0.055, 2.3, t * 1.55 + 2.2, rgba(pal.wave1, 0.94), pal.foam, true);
+        drawWaveLayer(ctx, size, size * 0.9, size * 0.04, 2.8, t * 1.9 + 0.4, rgba(pal.wave1, 1), pal.foam, true);
+      },
+
+      lavender(ctx, size, t, pal, pool) {
+        // Perspective rows of lavender stems and clustered flower spikes
+        pool.flowers.forEach(f => {
+          const perspective = 0.55 + f.row * 0.24;
+          const baseY = size * (0.72 + f.row * 0.1);
+          const x = size * (0.5 + (f.x - 0.5) * (0.72 + f.row * 0.34));
+          const h = size * f.h * perspective * 1.35;
+          const sway = Math.sin(t * 1.8 - f.row * 0.6 + f.x * 4 + f.phase) * size * 0.012 * (f.row + 1);
+          ctx.strokeStyle = rgba(pal.stem, 0.68 + f.row * 0.1);
+          ctx.lineWidth = Math.max(0.6, size * 0.004 * perspective);
+          ctx.beginPath();
+          ctx.moveTo(x, baseY);
+          ctx.quadraticCurveTo(x + sway * 0.5, baseY - h * 0.55, x + sway, baseY - h);
+          ctx.stroke();
+          const flowerColor = [pal.flower3, pal.flower2, pal.flower1][f.row];
+          ctx.fillStyle = rgba(flowerColor, 0.82);
+          const fx = x + sway;
+          const fy = baseY - h;
+          const fw = size * 0.015 * perspective * f.size;
+          const fh = size * 0.052 * perspective * f.size;
+          for (let k = 0; k < 5; k++) {
+            ctx.beginPath();
+            ctx.ellipse(fx + (k % 2 ? -fw * 0.45 : fw * 0.45), fy + k * fh / 5, fw, fh / 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+    };
+
+    class RingSceneEngine {
+      constructor() {
+        this.canvas = null;
+        this.ctx = null;
+        this.palette = 'fire';
+        this.theme = 'light';
+        this.sceneTime = 0;
+        this.pools = new Map();
+        this.cssSize = 196;
+        this.hasDrawn = false;
+      }
+      mount(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.resize();
+        if ('ResizeObserver' in window) new ResizeObserver(() => this.resize()).observe(canvas);
+        else window.addEventListener('resize', () => this.resize());
+      }
+      resize() {
+        if (!this.canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = this.canvas.getBoundingClientRect();
+        this.cssSize = Math.max(1, Math.round(rect.width));
+        const px = Math.max(1, Math.round(this.cssSize * dpr));
+        if (this.canvas.width !== px || this.canvas.height !== px) {
+          this.canvas.width = px;
+          this.canvas.height = px;
+        }
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.draw(this.sceneTime || STATIC_PHASE[this.palette] || 0);
+      }
+      setTheme(palette, theme) {
+        this.palette = THEME_ORDER.includes(palette) ? palette : 'fire';
+        this.theme = theme === 'dark' ? 'dark' : 'light';
+      }
+      pool() {
+        const key = this.palette;
+        if (!this.pools.has(key)) this.pools.set(key, buildScenePool(key));
+        return this.pools.get(key);
+      }
+      renderStatic() {
+        this.sceneTime = STATIC_PHASE[this.palette] || 0;
+        this.draw(this.sceneTime);
+      }
+      renderCurrent() {
+        this.draw(this.sceneTime || STATIC_PHASE[this.palette] || 0);
+      }
+      step(dtSec) {
+        this.sceneTime += dtSec;
+        this.draw(this.sceneTime);
+      }
+      draw(t) {
+        if (!this.ctx) return;
+        this.hasDrawn = true;
+        const ctx = this.ctx;
+        const size = this.cssSize;
+        const pal = SCENE_PALETTES[this.palette][this.theme];
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 0.5, 0, Math.PI * 2);
+        ctx.clip();
+        fillSky(ctx, size, pal.sky1, pal.sky2);
+        SCENES[this.palette](ctx, size, t, pal, this.pool());
+        // Soft center readability veil, stronger toward the middle.
+        const veil = ctx.createRadialGradient(size / 2, size / 2, size * 0.02, size / 2, size / 2, size * 0.48);
+        if (this.theme === 'light') {
+          veil.addColorStop(0, 'rgba(255,255,255,0.72)');
+          veil.addColorStop(0.52, 'rgba(255,255,255,0.38)');
+          veil.addColorStop(1, 'rgba(255,255,255,0)');
+        } else {
+          veil.addColorStop(0, 'rgba(0,0,0,0.66)');
+          veil.addColorStop(0.52, 'rgba(0,0,0,0.34)');
+          veil.addColorStop(1, 'rgba(0,0,0,0)');
+        }
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, size, size);
+        ctx.restore();
+      }
+    }
+
+    // 6. Views: rendering, event delegation, settings, bootstrapping
+    function $(id) { return document.getElementById(id); }
+    function showToast(msg) {
+      const toast = $('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { toast.hidden = true; }, 2400);
+    }
+    function shortDateLabel(dateStr) {
+      const today = todayKey();
+      if (dateStr === today) return '今天';
+      return dateStr.slice(5);
+    }
+    function weekdayLabel(dateStr) {
+      return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][parseLocalDate(dateStr).getDay()];
+    }
+    function monthLabel(ym) {
+      const [y, m] = ym.split('-');
+      return `${Number(y)} 年 ${Number(m)} 月`;
+    }
+    function formatMinutes(min) { return `${min}m`; }
+
+    function renderHeader(state) {
+      $('palette-label').textContent = THEMES[state.ui.palette].label;
+    }
+
+    function renderPomodoro(state, timer) {
+      const p = state.pomodoro;
+      const preset = PRESETS[p.preset];
+      $('preset-label').textContent = preset.label;
+      $('preset-meta').textContent = `${preset.warmup}·${preset.focus}·${preset.rest}`;
+      document.querySelectorAll('#phase-group .seg-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.phase === p.phase);
+      });
+      const bound = $('pomo-bound');
+      const task = state.tasks.find(t => t.id === p.activeTaskId);
+      if (task) {
+        bound.innerHTML = `<span class="bound-task-label">任务</span><span class="bound-task-title" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</span><span class="bound-task-count tabular">${task.pomodoroCount}</span><button class="unbind-btn" type="button" data-action="unbind-task" aria-label="解绑任务">×</button>`;
+      } else {
+        bound.innerHTML = `<span class="bound-task-label">任务</span><span class="bound-task-title" style="color:var(--text-muted)">未绑定待办</span>`;
+      }
+      const focus = getTodayFocusSummary(state);
+      $('pomo-today-stat').textContent = `今日 ${focus.count} · ${formatMinutes(focus.minutes)}`;
+      timer.syncDisplay(true);
+    }
+
+    function buildCalendarCells(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const first = new Date(y, m - 1, 1);
+      const mondayOffset = (first.getDay() + 6) % 7;
+      const start = new Date(y, m - 1, 1 - mondayOffset);
+      return Array.from({ length: 42 }, (_, i) => {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        return { date: formatLocalDate(d), inMonth: d.getMonth() === m - 1 };
+      });
+    }
+
+    function renderCalendar(state) {
+      const ui = state.ui;
+      $('cal-month-label').textContent = monthLabel(ui.calendarMonth);
+      const stats = getMonthDayStatsMap(state, ui.calendarMonth);
+      const today = todayKey();
+      const html = buildCalendarCells(ui.calendarMonth).map(cell => {
+        const s = stats.get(cell.date);
+        const heat = heatLevelForDay(s);
+        const classes = ['cal-cell'];
+        if (!cell.inMonth) classes.push('is-outside');
+        if (cell.date === today) classes.push('is-today');
+        if (cell.date === ui.selectedDate) classes.push('is-selected');
+        const dayNum = Number(cell.date.slice(8, 10));
+        return `<button type="button" class="${classes.join(' ')}" data-action="select-date" data-date="${cell.date}" ${heat ? `data-heat="${heat}"` : ''} role="gridcell" aria-label="${cell.date}">
+          ${s?.hasActiveTask ? '<span class="cal-todo-dot" aria-hidden="true"></span>' : ''}
+          <span class="cal-num tabular">${dayNum}</span>
+          <span class="cal-pomo-slot">${s?.focusCount ? '<span class="cal-pomo-dot" aria-hidden="true"></span>' : ''}</span>
+        </button>`;
+      }).join('');
+      $('cal-grid').innerHTML = html;
+
+      const selected = ui.selectedDate;
+      const selStats = getDayStats(state, selected);
+      $('cal-summary').textContent = `${selected.slice(5)} ${weekdayLabel(selected)} 待办 ${selStats.taskDone}/${selStats.taskTotal} 番茄 ${selStats.focusCount} ${formatMinutes(selStats.focusMin)} 支 ${formatCents(selStats.expenseCents)} 收 ${formatCents(selStats.incomeCents)}`;
+    }
+
+    function visibleTasks(state) {
+      const ui = state.ui;
+      let list = ui.taskScope === 'day' ? state.tasks.filter(t => t.date === ui.selectedDate) : [...state.tasks];
+      if (ui.taskFilter === 'active') list = list.filter(t => !t.completed);
+      if (ui.taskFilter === 'done') list = list.filter(t => t.completed);
+      return list.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+    }
+
+    function renderTasks(state, editingTaskId) {
+      const ui = state.ui;
+      $('tasks-title').textContent = ui.taskScope === 'day' ? `待办 · ${shortDateLabel(ui.selectedDate)}` : '待办 · 全部';
+      document.querySelectorAll('[data-task-scope]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.taskScope === ui.taskScope));
+      document.querySelectorAll('[data-task-date-mode]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.taskDateMode === ui.taskDraftDateMode);
+      });
+      $('btn-task-custom-date').textContent = ui.taskDraftDateMode === 'custom' ? ui.taskDraftCustomDate.slice(5) : '选日期';
+      $('task-custom-date-input').value = ui.taskDraftCustomDate;
+
+      const scopeList = ui.taskScope === 'day' ? state.tasks.filter(t => t.date === ui.selectedDate) : state.tasks;
+      const counts = {
+        all: scopeList.length,
+        active: scopeList.filter(t => !t.completed).length,
+        done: scopeList.filter(t => t.completed).length
+      };
+      $('task-filter-tabs').innerHTML = [
+        ['all', `全部(${counts.all})`], ['active', `进行中(${counts.active})`], ['done', `已完成(${counts.done})`]
+      ].map(([key, label]) => `<button type="button" class="filter-tab ${ui.taskFilter === key ? 'is-active' : ''}" data-action="task-filter" data-filter="${key}">${label}</button>`).join('');
+      $('btn-clear-done').disabled = !state.tasks.some(t => t.completed);
+
+      const list = visibleTasks(state);
+      if (!list.length) {
+        $('task-list').innerHTML = '<div class="empty-hint">这里还没有待办</div>';
+        return;
+      }
+      $('task-list').innerHTML = list.map(task => {
+        const isBound = state.pomodoro.activeTaskId === task.id;
+        const editing = editingTaskId === task.id;
+        const titleHtml = editing
+          ? `<input class="task-edit-input" data-edit-id="${task.id}" value="${escapeHtml(task.title)}" maxlength="120" />`
+          : `<span class="task-title" data-action="edit-task" data-id="${task.id}" title="双击编辑">${escapeHtml(task.title)}</span>`;
+        return `<div class="task-item ${task.completed ? 'is-done' : ''} ${isBound ? 'is-bound' : ''}" data-task-id="${task.id}">
+          <button class="task-check" type="button" data-action="toggle-task" data-id="${task.id}" aria-label="${task.completed ? '标记未完成' : '标记完成'}">✓</button>
+          ${titleHtml}
+          ${ui.taskScope === 'all' ? `<span class="task-date-tag tabular">${shortDateLabel(task.date)}</span>` : ''}
+          <span class="task-pomo-badge tabular" title="累计番茄">${task.pomodoroCount}</span>
+          <button class="task-bind-btn ${isBound ? 'is-bound' : ''}" type="button" data-action="bind-task" data-id="${task.id}">${isBound ? '专注中' : '▶'}</button>
+          <button class="row-del-btn" type="button" data-action="delete-task" data-id="${task.id}" aria-label="删除待办">×</button>
+        </div>`;
+      }).join('');
+    }
+
+    function visibleLedgerEntries(state) {
+      const ui = state.ui;
+      let list = ui.ledgerScope === 'day'
+        ? state.ledger.filter(e => e.date === ui.selectedDate)
+        : state.ledger.filter(e => e.date.startsWith(ui.calendarMonth));
+      if (ui.ledgerFilter !== 'all') list = list.filter(e => e.type === ui.ledgerFilter);
+      return list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    }
+
+    function renderLedger(state, viewCtx) {
+      const ui = state.ui;
+      $('ledger-title').textContent = ui.ledgerScope === 'day' ? `记账 · ${shortDateLabel(ui.selectedDate)}` : `记账 · ${monthLabel(ui.calendarMonth)}`;
+      document.querySelectorAll('[data-ledger-scope]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.ledgerScope === ui.ledgerScope));
+      document.querySelectorAll('[data-ledger-date-mode]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.ledgerDateMode === ui.ledgerDraftDateMode));
+      $('btn-ledger-custom-date').textContent = ui.ledgerDraftDateMode === 'custom' ? ui.ledgerDraftCustomDate.slice(5) : '选日期';
+      $('ledger-custom-date-input').value = ui.ledgerDraftCustomDate;
+
+      const scopedAll = ui.ledgerScope === 'day'
+        ? state.ledger.filter(e => e.date === ui.selectedDate)
+        : state.ledger.filter(e => e.date.startsWith(ui.calendarMonth));
+      const stats = getLedgerStats(scopedAll);
+      $('ledger-summary').innerHTML = `
+        <span class="ledger-stat">支 <strong>${formatCents(stats.expense)}</strong></span>
+        <span class="ledger-stat is-income">收 <strong>${formatCents(stats.income)}</strong></span>
+        <span class="ledger-stat">余 <strong>${formatCents(stats.balance)}</strong></span>`;
+
+      const bar = $('ledger-ratio-bar');
+      const legend = $('ledger-ratio-legend');
+      if (!stats.denom || !stats.cats.length) {
+        bar.innerHTML = '';
+        legend.textContent = '暂无分类占比';
+      } else {
+        const top = stats.cats.slice(0, 6);
+        const topSum = top.reduce((sum, [, v]) => sum + v, 0);
+        const segments = [...top];
+        if (topSum < stats.denom) segments.push(['其他合计', stats.denom - topSum]);
+        bar.innerHTML = segments.map(([, value], i) => `<span class="ratio-seg" style="width:${(value / stats.denom * 100).toFixed(2)}%;background:var(--bar-${Math.min(i + 1, 6)})"></span>`).join('');
+        legend.textContent = top.slice(0, 3).map(([cat, value]) => `${cat}${Math.round(value / stats.denom * 100)}%`).join('  ');
+      }
+
+      const typeBtn = $('btn-ledger-type');
+      typeBtn.textContent = viewCtx.ledgerDraftType === 'expense' ? '支出↻' : '收入↻';
+      typeBtn.classList.toggle('is-income', viewCtx.ledgerDraftType === 'income');
+      const catSelect = $('ledger-category');
+      const typeKey = viewCtx.ledgerDraftType;
+      if (catSelect.dataset.type !== typeKey) {
+        catSelect.dataset.type = typeKey;
+        catSelect.innerHTML = CATEGORIES[typeKey].map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+      }
+
+      $('ledger-filter-tabs').innerHTML = [
+        ['all', '全部'], ['expense', '支出'], ['income', '收入']
+      ].map(([key, label]) => `<button type="button" class="filter-tab ${ui.ledgerFilter === key ? 'is-active' : ''}" data-action="ledger-filter" data-filter="${key}">${label}</button>`).join('');
+
+      const entries = visibleLedgerEntries(state);
+      if (!entries.length) {
+        $('ledger-list').innerHTML = '<div class="empty-hint">这里还没有流水</div>';
+        return;
+      }
+      const rowHtml = e => `<div class="ledger-row" data-entry-id="${e.id}">
+          <span class="ledger-cat">${escapeHtml(e.category)}</span>
+          <span class="ledger-note">${escapeHtml(e.note || '—')}</span>
+          <span class="ledger-amt tabular ${e.type === 'income' ? 'is-income' : ''}">${e.type === 'income' ? '+' : '-'}${formatCents(e.amountCents)}</span>
+          <button class="row-del-btn" type="button" data-action="delete-ledger" data-id="${e.id}" aria-label="删除流水">×</button>
+        </div>`;
+      if (ui.ledgerScope === 'day') {
+        $('ledger-list').innerHTML = entries.map(rowHtml).join('');
+      } else {
+        const groups = new Map();
+        entries.forEach(e => {
+          if (!groups.has(e.date)) groups.set(e.date, []);
+          groups.get(e.date).push(e);
+        });
+        const dates = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+        $('ledger-list').innerHTML = dates.map(date => {
+          const rows = groups.get(date);
+          const net = rows.reduce((sum, e) => sum + (e.type === 'income' ? e.amountCents : -e.amountCents), 0);
+          return `<div class="ledger-group-head"><span>${shortDateLabel(date)} ${weekdayLabel(date)}</span><span class="tabular">净额 ${formatCents(net)}</span></div>` + rows.map(rowHtml).join('');
+        }).join('');
+      }
+    }
+
+    function renderSettings(state) {
+      $('toggle-sound').setAttribute('aria-checked', String(state.settings.soundEnabled));
+      $('toggle-animation').setAttribute('aria-checked', String(state.settings.ringAnimationEnabled));
+    }
+
+    function renderDirty(state, dirty, ctx) {
+      if (dirty.has('header')) renderHeader(state);
+      if (dirty.has('pomodoro')) renderPomodoro(state, ctx.timer);
+      if (dirty.has('calendar')) renderCalendar(state);
+      if (dirty.has('tasks')) renderTasks(state, ctx.editingTaskId);
+      if (dirty.has('ledger')) renderLedger(state, ctx);
+      if (dirty.has('settings')) renderSettings(state);
+    }
+
+    function setImportFeedback(kind, html) {
+      const box = $('import-feedback');
+      box.hidden = false;
+      box.classList.toggle('is-error', kind === 'error');
+      box.innerHTML = html;
+    }
+    function clearImportFeedback(ctx) {
+      ctx.pendingImport = null;
+      const box = $('import-feedback');
+      box.hidden = true;
+      box.classList.remove('is-error');
+      box.innerHTML = '';
+    }
+    function resetClearButtons(ctx) {
+      ctx.clearArmed = false;
+      $('clear-data-actions').innerHTML = '<button id="btn-reset-all" class="btn-danger" type="button" data-action="reset-all-request">清空数据</button>';
+    }
+    function reconcileTimerAfterReplace(store, timer) {
+      timer.stopLoop();
+      const p = store.getState().pomodoro;
+      timer.lastPreset = p.preset;
+      timer.lastPhase = p.phase;
+      timer.lastStatus = p.status;
+      if (p.status === 'running' && Number.isFinite(p.endAt)) {
+        if (p.endAt <= Date.now()) timer.finish(p.endAt, { silent: true });
+        else {
+          p.remainingMs = Math.max(0, p.endAt - Date.now());
+          timer.startLoop();
+        }
+      }
+      timer.renderStaticFrame();
+      timer.drawOuterRing(timer.currentProgress());
+      timer.syncDisplay(true);
+    }
+
+    function isTypingTarget(target) {
+      return target && (target.closest('input, select, textarea, [contenteditable="true"]'));
+    }
+
+    function bindEvents(store, timer, scene, ctx) {
+      $('btn-palette').addEventListener('click', () => store.cyclePalette());
+      $('btn-theme').addEventListener('click', () => store.toggleTheme());
+      $('btn-settings').addEventListener('click', () => {
+        renderSettings(store.getState());
+        resetClearButtons(ctx);
+        $('settings-modal').hidden = false;
+      });
+      $('btn-settings-close').addEventListener('click', () => { $('settings-modal').hidden = true; });
+      $('settings-modal').addEventListener('click', e => {
+        if (e.target === $('settings-modal')) $('settings-modal').hidden = true;
+      });
+
+      $('btn-preset').addEventListener('click', e => { store.cyclePreset(); e.currentTarget.blur(); });
+      $('phase-group').addEventListener('click', e => {
+        const btn = e.target.closest('[data-phase]');
+        if (btn) store.setPhase(btn.dataset.phase);
+      });
+      $('btn-timer-toggle').addEventListener('click', e => { timer.toggle(); e.currentTarget.blur(); });
+      $('btn-timer-reset').addEventListener('click', e => { timer.reset(); e.currentTarget.blur(); });
+      $('pomo-bound').addEventListener('click', e => {
+        if (e.target.closest('[data-action="unbind-task"]')) store.bindTask(null);
+      });
+
+      $('btn-cal-prev').addEventListener('click', () => store.shiftCalendarMonth(-1));
+      $('btn-cal-next').addEventListener('click', () => store.shiftCalendarMonth(1));
+      $('btn-cal-today').addEventListener('click', () => store.jumpToday());
+      $('cal-grid').addEventListener('click', e => {
+        const cell = e.target.closest('[data-action="select-date"]');
+        if (cell) store.selectDate(cell.dataset.date);
+      });
+
+      $('task-scope-group').addEventListener('click', e => {
+        const btn = e.target.closest('[data-task-scope]');
+        if (btn) store.setTaskUi({ taskScope: btn.dataset.taskScope });
+      });
+      $('task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = $('task-input');
+        const title = input.value.trim();
+        if (!title) { showToast('请先输入待办内容'); return; }
+        const targetDate = resolveTaskDraftDate(store.getState().ui);
+        const added = store.addTask(title, targetDate);
+        if (added) {
+          input.value = '';
+          input.focus();
+          const ui = store.getState().ui;
+          if (ui.taskScope === 'day' && targetDate !== ui.selectedDate) showToast(`已添加到 ${targetDate.slice(5)}`);
+        }
+      });
+      $('task-draft-dates').addEventListener('click', e => {
+        const btn = e.target.closest('[data-task-date-mode]');
+        if (!btn) return;
+        const mode = btn.dataset.taskDateMode;
+        if (mode === 'custom') {
+          const input = $('task-custom-date-input');
+          input.value = store.getState().ui.taskDraftCustomDate;
+          try {
+            if (input.showPicker) input.showPicker(); else input.click();
+          } catch { input.click(); }
+        } else {
+          store.setTaskUi({ taskDraftDateMode: mode });
+        }
+      });
+      $('task-custom-date-input').addEventListener('change', e => {
+        if (isValidDateKey(e.target.value)) store.setTaskUi({ taskDraftDateMode: 'custom', taskDraftCustomDate: e.target.value });
+      });
+      $('task-filter-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="task-filter"]');
+        if (btn) store.setTaskUi({ taskFilter: btn.dataset.filter });
+      });
+      $('btn-clear-done').addEventListener('click', () => {
+        if (store.clearDoneTasks()) showToast('已清除 completed 待办'.replace('completed ', '已完成'));
+      });
+
+      $('task-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'toggle-task') store.toggleTask(id);
+        if (action === 'delete-task') store.deleteTask(id);
+        if (action === 'bind-task') store.bindTask(id);
+      });
+      $('task-list').addEventListener('dblclick', e => {
+        const title = e.target.closest('[data-action="edit-task"]');
+        if (!title) return;
+        ctx.editingTaskId = title.dataset.id;
+        renderTasks(store.getState(), ctx.editingTaskId);
+        const input = $('task-list').querySelector(`[data-edit-id="${CSS.escape(ctx.editingTaskId)}"]`);
+        if (input) { input.focus(); input.select(); }
+      });
+      function finishTaskEdit(input, save) {
+        const id = input.dataset.editId;
+        const value = input.value;
+        ctx.editingTaskId = null;
+        if (save && !store.updateTaskTitle(id, value)) renderTasks(store.getState(), null);
+        else if (!save) renderTasks(store.getState(), null);
+      }
+      $('task-list').addEventListener('keydown', e => {
+        if (!e.target.classList.contains('task-edit-input')) return;
+        if (e.key === 'Enter') { e.preventDefault(); finishTaskEdit(e.target, true); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finishTaskEdit(e.target, false); }
+      });
+      $('task-list').addEventListener('focusout', e => {
+        if (!e.target.classList.contains('task-edit-input')) return;
+        if (ctx.editingTaskId === e.target.dataset.editId) finishTaskEdit(e.target, true);
+      }, true);
+
+      $('ledger-scope-group').addEventListener('click', e => {
+        const btn = e.target.closest('[data-ledger-scope]');
+        if (btn) store.setLedgerUi({ ledgerScope: btn.dataset.ledgerScope });
+      });
+      $('btn-ledger-type').addEventListener('click', () => {
+        ctx.ledgerDraftType = ctx.ledgerDraftType === 'expense' ? 'income' : 'expense';
+        renderLedger(store.getState(), ctx);
+      });
+      $('ledger-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const amountInput = $('ledger-amount');
+        const amountCents = parseAmountToCents(amountInput.value);
+        if (amountCents === null) { showToast('金额需为正数，最多两位小数'); amountInput.focus(); return; }
+        const type = ctx.ledgerDraftType;
+        const entry = store.addLedgerEntry({
+          type,
+          amountCents,
+          category: $('ledger-category').value,
+          note: $('ledger-note').value,
+          date: resolveLedgerDraftDate(store.getState().ui)
+        });
+        if (entry) {
+          amountInput.value = '';
+          $('ledger-note').value = '';
+          amountInput.focus();
+          const ui = store.getState().ui;
+          if (ui.ledgerScope === 'day' && entry.date !== ui.selectedDate) showToast(`已记到 ${entry.date.slice(5)}`);
+        }
+      });
+      $('ledger-draft-dates').addEventListener('click', e => {
+        const btn = e.target.closest('[data-ledger-date-mode]');
+        if (!btn) return;
+        if (btn.dataset.ledgerDateMode === 'custom') {
+          const input = $('ledger-custom-date-input');
+          input.value = store.getState().ui.ledgerDraftCustomDate;
+          try {
+            if (input.showPicker) input.showPicker(); else input.click();
+          } catch { input.click(); }
+        } else {
+          store.setLedgerUi({ ledgerDraftDateMode: 'today' });
+        }
+      });
+      $('ledger-custom-date-input').addEventListener('change', e => {
+        if (isValidDateKey(e.target.value)) store.setLedgerUi({ ledgerDraftDateMode: 'custom', ledgerDraftCustomDate: e.target.value });
+      });
+      $('ledger-filter-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="ledger-filter"]');
+        if (btn) store.setLedgerUi({ ledgerFilter: btn.dataset.filter });
+      });
+      $('ledger-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action="delete-ledger"]');
+        if (btn) store.deleteLedgerEntry(btn.dataset.id);
+      });
+
+      $('toggle-sound').addEventListener('click', () => {
+        const cur = store.getState().settings.soundEnabled;
+        store.setSetting('soundEnabled', !cur);
+      });
+      $('toggle-animation').addEventListener('click', () => {
+        const cur = store.getState().settings.ringAnimationEnabled;
+        store.setSetting('ringAnimationEnabled', !cur);
+        timer.renderStaticFrame();
+      });
+      $('btn-export-json').addEventListener('click', () => {
+        exportStateToJsonFile(store.getState());
+        showToast('JSON 备份已开始下载');
+      });
+      $('btn-import-json').addEventListener('click', () => $('import-file-input').click());
+      $('import-file-input').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = parseImportJson(text);
+          if (!parsed.ok) { setImportFeedback('error', escapeHtml(parsed.error)); return; }
+          const result = validateAndNormalizeState(parsed.raw, { mode: 'import' });
+          if (!result.ok) { setImportFeedback('error', escapeHtml(result.error)); return; }
+          ctx.pendingImport = result.state;
+          const s = result.state;
+          setImportFeedback('info', `校验通过：待办 ${s.tasks.length} 条、流水 ${s.ledger.length} 条、专注 ${s.pomodoro.sessions.length} 条。导入将覆盖当前全部数据。<div class="modal-btn-row"><button class="btn-danger" type="button" data-action="import-confirm">确认覆盖导入</button><button class="btn-outline" type="button" data-action="import-cancel">取消</button></div>`);
+        } catch {
+          setImportFeedback('error', '读取文件失败');
+        }
+      });
+      $('settings-modal').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === 'import-cancel') clearImportFeedback(ctx);
+        if (action === 'import-confirm' && ctx.pendingImport) {
+          store.replaceState(ctx.pendingImport);
+          clearImportFeedback(ctx);
+          reconcileTimerAfterReplace(store, timer);
+          showToast('备份已导入');
+        }
+        if (action === 'reset-all-request') {
+          ctx.clearArmed = true;
+          $('clear-data-actions').innerHTML = '<button class="btn-danger" type="button" data-action="reset-all-confirm">确认清空</button><button class="btn-outline" type="button" data-action="reset-all-cancel">取消</button>';
+        }
+        if (action === 'reset-all-cancel') resetClearButtons(ctx);
+        if (action === 'reset-all-confirm') {
+          store.resetAllData();
+          resetClearButtons(ctx);
+          clearImportFeedback(ctx);
+          reconcileTimerAfterReplace(store, timer);
+          showToast('已清空全部数据');
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !$('settings-modal').hidden) {
+          $('settings-modal').hidden = true;
+          return;
+        }
+        if (isTypingTarget(e.target) || !$('settings-modal').hidden) return;
+        if (e.key === ' ') {
+          e.preventDefault();
+          timer.toggle();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          timer.reset();
+        }
+      });
+
+      function checkDayRollover() {
+        const now = todayKey();
+        if (now !== ctx.lastTodayKey) {
+          ctx.lastTodayKey = now;
+          renderDirty(store.getState(), new Set(['pomodoro', 'calendar', 'tasks', 'ledger']), ctx);
+        }
+      }
+      setInterval(checkDayRollover, 60000);
+      document.addEventListener('visibilitychange', checkDayRollover);
+    }
+
+    function initViews(store, timer, scene) {
+      const ctx = {
+        timer,
+        scene,
+        editingTaskId: null,
+        ledgerDraftType: 'expense',
+        clearArmed: false,
+        pendingImport: null,
+        lastTodayKey: todayKey()
+      };
+      store.subscribe((state, dirty) => {
+        renderDirty(state, dirty, ctx);
+        timer.handleStoreUpdate();
+      });
+      renderDirty(store.getState(), new Set(['header', 'settings', 'pomodoro', 'calendar', 'tasks', 'ledger']), ctx);
+      bindEvents(store, timer, scene, ctx);
+    }
+
+    // Bootstrap
+    const store = new Store(loadState());
+    const ringScene = new RingSceneEngine();
+    ringScene.mount($('ring-scene-canvas'));
+    const timer = new TimerEngine(store, ringScene);
+    timer.init();
+    initViews(store, timer, ringScene);
+  </script>
+</body>
+</html>
