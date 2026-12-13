@@ -660,6 +660,13 @@
       width: 100%;
     }
 
+    .cal-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     /* Card 3: Tasks */
     .task-form {
       display: flex;
@@ -1283,6 +1290,76 @@
       background: rgba(194, 59, 59, 0.08);
     }
 
+    .import-box[hidden] {
+      display: none;
+    }
+
+    /* Export Modal */
+    .export-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .export-date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .export-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .export-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .export-date-input {
+      width: 100%;
+      height: 32px;
+    }
+
+    .export-summary {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .export-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .export-action-row .btn-outline {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 420px) {
+      .export-date-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #card-calendar .card-header .chip-btn {
+        padding: 0 7px;
+        gap: 3px;
+      }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1337,6 +1414,14 @@
 
       #card-calendar {
         min-height: 344px;
+      }
+
+      #card-calendar .cal-month-label {
+        min-width: 92px;
+      }
+
+      #card-calendar .cal-nav {
+        gap: 4px;
       }
 
       #card-tasks,
@@ -1622,7 +1707,12 @@
             <span id="cal-month-label" class="cal-month-label tabular"></span>
             <button id="btn-cal-next" class="cal-nav-btn" type="button" aria-label="下个月">›</button>
           </div>
-          <button id="btn-cal-today" class="chip-btn" type="button">今天</button>
+          <div class="cal-header-actions">
+            <button id="btn-cal-today" class="chip-btn" type="button">今天</button>
+            <button id="btn-cal-export" class="chip-btn" type="button" title="导出 Markdown" aria-label="导出 Markdown">
+              <span aria-hidden="true">↓</span><span>导出</span>
+            </button>
+          </div>
         </div>
 
         <div class="cal-weekdays" aria-hidden="true">
@@ -1771,6 +1861,57 @@
     </div>
   </div>
 
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal-backdrop" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-head">
+        <h3 id="export-modal-title" class="modal-title">导出 Markdown</h3>
+        <button id="btn-export-close" class="modal-close" type="button" aria-label="关闭导出">×</button>
+      </div>
+
+      <div class="export-presets" id="export-presets" role="group" aria-label="快捷日期范围">
+        <button class="chip-btn" type="button" data-export-range="selected">选中日</button>
+        <button class="chip-btn" type="button" data-export-range="week">本周</button>
+        <button class="chip-btn" type="button" data-export-range="month">本月</button>
+        <button class="chip-btn" type="button" data-export-range="prev-month">上月</button>
+      </div>
+
+      <div class="export-date-grid">
+        <label class="export-field">
+          <span class="export-label">开始日期</span>
+          <input id="export-start-date" class="text-input export-date-input tabular" type="date" />
+        </label>
+        <label class="export-field">
+          <span class="export-label">结束日期</span>
+          <input id="export-end-date" class="text-input export-date-input tabular" type="date" />
+        </label>
+      </div>
+
+      <div id="export-error" class="import-box is-error" role="alert" hidden></div>
+
+      <div id="export-summary" class="export-summary tabular"></div>
+
+      <div class="modal-divider"></div>
+
+      <div class="export-actions">
+        <div class="export-action-row">
+          <div class="setting-info">
+            <span class="setting-name">待办清单</span>
+            <span id="export-tasks-hint" class="setting-desc tabular"></span>
+          </div>
+          <button id="btn-export-tasks-md" class="btn-outline" type="button">下载待办 (.md)</button>
+        </div>
+        <div class="export-action-row">
+          <div class="setting-info">
+            <span class="setting-name">记账明细</span>
+            <span id="export-ledger-hint" class="setting-desc tabular"></span>
+          </div>
+          <button id="btn-export-ledger-md" class="btn-outline" type="button">下载记账 (.md)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1845,6 +1986,146 @@
       const sign = cents < 0 ? '-' : '';
       const abs = Math.abs(cents);
       return `${sign}¥${Math.floor(abs / 100)}.${pad2(abs % 100)}`;
+    }
+    function formatSignedCents(cents) {
+      return cents > 0 ? `+${formatCents(cents)}` : formatCents(cents);
+    }
+    function formatPercentCents(partCents, totalCents) {
+      if (!totalCents) return '0.0%';
+      const tenths = Math.round((partCents * 1000) / totalCents);
+      return `${Math.floor(tenths / 10)}.${tenths % 10}%`;
+    }
+    function getMonthRange(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return { start: `${ym}-01`, end: formatLocalDate(new Date(y, m, 0)) };
+    }
+    function shiftMonthKey(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    }
+    function getWeekRange(dateStr) {
+      const mondayOffset = (parseLocalDate(dateStr).getDay() + 6) % 7;
+      const start = addDaysKey(dateStr, -mondayOffset);
+      return { start, end: addDaysKey(start, 6) };
+    }
+    function validateExportRange(startDate, endDate) {
+      if (!isValidDateKey(startDate) || !isValidDateKey(endDate)) {
+        return { ok: false, error: '请选择完整的开始与结束日期' };
+      }
+      if (startDate > endDate) {
+        return { ok: false, error: '开始日期不能晚于结束日期' };
+      }
+      return { ok: true };
+    }
+    function filterByDateRange(list, startDate, endDate) {
+      return list.filter(item => item.date >= startDate && item.date <= endDate);
+    }
+    function escapeMarkdownInline(value) {
+      return String(value ?? '').replace(/\r\n|\r|\n/g, ' ').trim();
+    }
+    function escapeMarkdownCell(value) {
+      return String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\|/g, '\\|')
+        .replace(/\r\n|\r|\n/g, '<br>');
+    }
+    function exportDateLabel(startDate, endDate) {
+      return startDate === endDate ? startDate : `${startDate} ~ ${endDate}`;
+    }
+    function buildExportFilename(kind, startDate, endDate) {
+      const suffix = startDate === endDate ? startDate : `${startDate}_${endDate}`;
+      return `focus-ledger-${kind}-${suffix}.md`;
+    }
+    function buildTasksMarkdown(tasks, startDate, endDate) {
+      const groups = new Map();
+      tasks.forEach(t => {
+        if (!groups.has(t.date)) groups.set(t.date, []);
+        groups.get(t.date).push(t);
+      });
+      const lines = [`# 待办记录（${exportDateLabel(startDate, endDate)}）`];
+      Array.from(groups.keys()).sort().forEach(date => {
+        const rows = groups.get(date).sort((a, b) => {
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          const byCreated = String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+          return byCreated || String(a.id).localeCompare(String(b.id));
+        });
+        lines.push('', `## ${date}`);
+        rows.forEach(t => {
+          const suffix = t.pomodoroCount > 0 ? `（${t.pomodoroCount} 番茄）` : '';
+          lines.push(`- [${t.completed ? 'x' : ' '}] ${escapeMarkdownInline(t.title)}${suffix}`);
+        });
+      });
+      return lines.join('\n') + '\n';
+    }
+    function buildLedgerMarkdown(entries, startDate, endDate) {
+      let expenseCents = 0, incomeCents = 0;
+      const expenseCats = new Map(), incomeCats = new Map();
+      entries.forEach(e => {
+        const target = e.type === 'expense' ? expenseCats : incomeCats;
+        const stat = target.get(e.category) || { count: 0, cents: 0 };
+        stat.count += 1;
+        stat.cents += e.amountCents;
+        target.set(e.category, stat);
+        if (e.type === 'expense') expenseCents += e.amountCents; else incomeCents += e.amountCents;
+      });
+      const balanceCents = incomeCents - expenseCents;
+      const lines = [
+        `# 记账记录（${exportDateLabel(startDate, endDate)}）`,
+        '',
+        '## 收支合计',
+        `- 总支出：${formatCents(expenseCents)}`,
+        `- 总收入：${formatCents(incomeCents)}`,
+        `- 结余：${formatSignedCents(balanceCents)}`,
+        `- 总笔数：${entries.length} 笔`,
+        '',
+        '## 分类合计'
+      ];
+      const appendCatTable = (type, cats, totalCents, heading) => {
+        if (!cats.size || totalCents <= 0) return;
+        const order = CATEGORIES[type];
+        const rows = Array.from(cats.entries()).sort((a, b) => {
+          if (b[1].cents !== a[1].cents) return b[1].cents - a[1].cents;
+          if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+          return order.indexOf(a[0]) - order.indexOf(b[0]);
+        });
+        lines.push('', `### ${heading}`, '', '| 分类 | 笔数 | 金额 | 占比 |', '| --- | ---: | ---: | ---: |');
+        rows.forEach(([cat, stat]) => {
+          lines.push(`| ${escapeMarkdownCell(cat)} | ${stat.count} | ${formatCents(stat.cents)} | ${formatPercentCents(stat.cents, totalCents)} |`);
+        });
+      };
+      appendCatTable('expense', expenseCats, expenseCents, '支出分类');
+      appendCatTable('income', incomeCats, incomeCents, '收入分类');
+      lines.push('', '## 按日明细');
+      const dayGroups = new Map();
+      entries.forEach(e => {
+        if (!dayGroups.has(e.date)) dayGroups.set(e.date, []);
+        dayGroups.get(e.date).push(e);
+      });
+      Array.from(dayGroups.keys()).sort().forEach(date => {
+        const rows = dayGroups.get(date).sort((a, b) => {
+          const byCreated = String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+          return byCreated || String(a.id).localeCompare(String(b.id));
+        });
+        let dayExpense = 0, dayIncome = 0;
+        rows.forEach(e => {
+          if (e.type === 'expense') dayExpense += e.amountCents; else dayIncome += e.amountCents;
+        });
+        lines.push(
+          '',
+          `### ${date}（支 ${formatCents(dayExpense)} · 收 ${formatCents(dayIncome)}）`,
+          '',
+          '| 类型 | 分类 | 金额 | 备注 |',
+          '| --- | --- | ---: | --- |'
+        );
+        rows.forEach(e => {
+          const typeLabel = e.type === 'income' ? '收入' : '支出';
+          const sign = e.type === 'income' ? '+' : '-';
+          const note = e.note ? escapeMarkdownCell(e.note) : '—';
+          lines.push(`| ${typeLabel} | ${escapeMarkdownCell(e.category)} | ${sign}${formatCents(e.amountCents)} | ${note} |`);
+        });
+      });
+      return lines.join('\n') + '\n';
     }
     function clampNumber(n, min, max) { return Math.min(max, Math.max(min, n)); }
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -2068,16 +2349,21 @@
       catch { return { ok: false, error: '文件不是合法 JSON' }; }
     }
 
-    function exportStateToJsonFile(state) {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    function downloadTextFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `focus-ledger-backup-${todayKey()}.json`;
+      a.download = filename;
+      a.rel = 'noopener';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportStateToJsonFile(state) {
+      downloadTextFile(JSON.stringify(state, null, 2), `focus-ledger-backup-${todayKey()}.json`, 'application/json');
     }
 
     // 3. Store: single state tree, semantic actions, derived selectors
@@ -3723,6 +4009,11 @@
       if (dirty.has('tasks')) renderTasks(state, ctx.editingTaskId);
       if (dirty.has('ledger')) renderLedger(state, ctx);
       if (dirty.has('settings')) renderSettings(state);
+      const exportModal = $('export-modal');
+      if (exportModal && !exportModal.hidden &&
+          (dirty.has('tasks') || dirty.has('ledger') || dirty.has('calendar'))) {
+        renderExportModal(state);
+      }
     }
 
     function setImportFeedback(kind, html) {
@@ -3854,6 +4145,88 @@
       $('settings-modal').hidden = true;
     }
 
+    function getExportRangeInputs() {
+      return { start: $('export-start-date').value, end: $('export-end-date').value };
+    }
+
+    function setExportRangeInputs(start, end) {
+      $('export-start-date').value = start;
+      $('export-end-date').value = end;
+    }
+
+    function exportPresetRanges(state) {
+      const today = todayKey();
+      return {
+        selected: { start: state.ui.selectedDate, end: state.ui.selectedDate },
+        week: getWeekRange(today),
+        month: getMonthRange(today.slice(0, 7)),
+        'prev-month': getMonthRange(shiftMonthKey(today.slice(0, 7), -1))
+      };
+    }
+
+    function syncExportPresetActive(state) {
+      const presets = exportPresetRanges(state);
+      const cur = getExportRangeInputs();
+      document.querySelectorAll('[data-export-range]').forEach(btn => {
+        const preset = presets[btn.dataset.exportRange];
+        btn.classList.toggle('is-active', Boolean(preset) && cur.start === preset.start && cur.end === preset.end);
+      });
+    }
+
+    function renderExportModal(state) {
+      syncExportPresetActive(state);
+      const { start, end } = getExportRangeInputs();
+      const errorBox = $('export-error');
+      const summary = $('export-summary');
+      const tasksBtn = $('btn-export-tasks-md');
+      const ledgerBtn = $('btn-export-ledger-md');
+      const tasksHint = $('export-tasks-hint');
+      const ledgerHint = $('export-ledger-hint');
+      const validation = validateExportRange(start, end);
+      if (!validation.ok) {
+        errorBox.textContent = validation.error;
+        errorBox.hidden = false;
+        summary.hidden = true;
+        tasksBtn.disabled = true;
+        ledgerBtn.disabled = true;
+        tasksBtn.title = '';
+        ledgerBtn.title = '';
+        tasksHint.textContent = '--';
+        ledgerHint.textContent = '--';
+        return;
+      }
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+      const tasks = filterByDateRange(state.tasks, start, end);
+      const entries = filterByDateRange(state.ledger, start, end);
+      summary.hidden = false;
+      summary.textContent = `待办 ${tasks.length} 条 · 记账 ${entries.length} 笔`;
+      tasksBtn.disabled = !tasks.length;
+      tasksBtn.title = tasks.length ? '' : '所选日期内暂无记录';
+      tasksHint.textContent = tasks.length ? `共 ${tasks.length} 条待办` : '所选日期内暂无记录';
+      ledgerBtn.disabled = !entries.length;
+      ledgerBtn.title = entries.length ? '' : '所选日期内暂无记录';
+      ledgerHint.textContent = entries.length ? `共 ${entries.length} 笔流水` : '所选日期内暂无记录';
+    }
+
+    function openExportModal(ctx, store) {
+      closeSettingsModal(ctx);
+      ctx.exportTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const state = store.getState();
+      const range = getMonthRange(state.ui.calendarMonth);
+      setExportRangeInputs(range.start, range.end);
+      renderExportModal(state);
+      $('export-modal').hidden = false;
+      $('btn-export-close').focus();
+    }
+
+    function closeExportModal(ctx) {
+      $('export-modal').hidden = true;
+      const trigger = ctx.exportTrigger;
+      ctx.exportTrigger = null;
+      if (trigger && document.contains(trigger)) trigger.focus();
+    }
+
     function bindEvents(store, timer, scene, ctx) {
       const immersive = ctx.immersive;
       const unlockAudioOnce = () => {
@@ -3900,6 +4273,43 @@
       $('cal-grid').addEventListener('click', e => {
         const cell = e.target.closest('[data-action="select-date"]');
         if (cell) store.selectDate(cell.dataset.date);
+      });
+
+      $('btn-cal-export').addEventListener('click', () => openExportModal(ctx, store));
+      $('btn-export-close').addEventListener('click', () => closeExportModal(ctx));
+      $('export-modal').addEventListener('click', e => {
+        if (e.target === $('export-modal')) closeExportModal(ctx);
+      });
+      $('export-presets').addEventListener('click', e => {
+        const btn = e.target.closest('[data-export-range]');
+        if (!btn) return;
+        const range = exportPresetRanges(store.getState())[btn.dataset.exportRange];
+        if (!range) return;
+        setExportRangeInputs(range.start, range.end);
+        renderExportModal(store.getState());
+      });
+      const refreshExportPreview = () => {
+        if (!$('export-modal').hidden) renderExportModal(store.getState());
+      };
+      $('export-start-date').addEventListener('input', refreshExportPreview);
+      $('export-start-date').addEventListener('change', refreshExportPreview);
+      $('export-end-date').addEventListener('input', refreshExportPreview);
+      $('export-end-date').addEventListener('change', refreshExportPreview);
+      $('btn-export-tasks-md').addEventListener('click', () => {
+        const { start, end } = getExportRangeInputs();
+        if (!validateExportRange(start, end).ok) return;
+        const tasks = filterByDateRange(store.getState().tasks, start, end);
+        if (!tasks.length) return;
+        downloadTextFile(buildTasksMarkdown(tasks, start, end), buildExportFilename('tasks', start, end), 'text/markdown;charset=utf-8');
+        showToast('待办 Markdown 已开始下载');
+      });
+      $('btn-export-ledger-md').addEventListener('click', () => {
+        const { start, end } = getExportRangeInputs();
+        if (!validateExportRange(start, end).ok) return;
+        const entries = filterByDateRange(store.getState().ledger, start, end);
+        if (!entries.length) return;
+        downloadTextFile(buildLedgerMarkdown(entries, start, end), buildExportFilename('ledger', start, end), 'text/markdown;charset=utf-8');
+        showToast('记账 Markdown 已开始下载');
       });
 
       $('task-scope-group').addEventListener('click', e => {
@@ -4110,9 +4520,15 @@
       document.addEventListener('keydown', e => {
         if (e.isComposing) return;
 
-        const modalOpen = !$('settings-modal').hidden;
+        const settingsOpen = !$('settings-modal').hidden;
+        const exportOpen = !$('export-modal').hidden;
+        const modalOpen = settingsOpen || exportOpen;
         if (e.key === 'Escape') {
-          if (modalOpen) {
+          if (exportOpen) {
+            closeExportModal(ctx);
+            return;
+          }
+          if (settingsOpen) {
             closeSettingsModal(ctx);
             return;
           }
@@ -4163,6 +4579,7 @@
         ledgerDraftType: 'expense',
         clearArmed: false,
         pendingImport: null,
+        exportTrigger: null,
         lastTodayKey: todayKey()
       };
       store.subscribe((state, dirty) => {
