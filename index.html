@@ -400,12 +400,98 @@
     }
 
     #timer-display {
+      --timer-pulse-scale: 1.12;
+      --timer-pulse-lift: -0.045em;
+      --timer-digit-scale: 1.08;
+      --timer-digit-lift: -0.07em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 36px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
       color: var(--text-primary);
       text-shadow: var(--timer-shadow);
+      position: relative;
+      isolation: isolate;
+      transform-origin: 50% 100%;
+      will-change: transform;
+    }
+
+    #timer-display .timer-slot {
+      display: block;
+      flex: 0 0 auto;
+      text-align: center;
+      line-height: inherit;
+    }
+
+    #timer-display.is-timer-final {
+      color: var(--accent);
+      text-shadow: var(--timer-shadow),
+        0 0 0.26em rgba(var(--accent-rgb), 0.5),
+        0 0.025em 0.07em rgba(0, 0, 0, 0.24);
+    }
+
+    #timer-display::after {
+      content: "";
+      position: absolute;
+      inset: -0.28em -0.55em;
+      z-index: -1;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(var(--accent-rgb), 0.32) 0%,
+        rgba(var(--accent-rgb), 0.14) 38%,
+        rgba(var(--accent-rgb), 0) 72%);
+      opacity: 0;
+      transform: scale(0.55);
+      pointer-events: none;
+    }
+
+    #timer-display .timer-slot.is-timer-bouncing {
+      animation: timer-slot-bounce 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    }
+
+    #timer-display.is-timer-pulsing {
+      animation: timer-heartbeat 0.38s cubic-bezier(0.2, 0.8, 0.2, 1.08) both;
+    }
+
+    #timer-display.is-timer-pulsing::after {
+      opacity: 0.72;
+      animation: timer-final-glow 0.38s ease-out both;
+    }
+
+    @keyframes timer-slot-bounce {
+      0% { transform: translateY(0) scale(1); }
+      32% { transform: translateY(var(--timer-digit-lift)) scale(var(--timer-digit-scale)); }
+      64% { transform: translateY(0.005em) scale(0.992); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes timer-heartbeat {
+      0% { transform: translateY(0) scale(1); }
+      24% { transform: translateY(var(--timer-pulse-lift)) scale(var(--timer-pulse-scale)); }
+      62% { transform: translateY(0) scale(0.992); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes timer-final-glow {
+      0% { transform: scale(0.55); }
+      38% { transform: scale(1); }
+      100% { transform: scale(1.08); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #timer-display .timer-slot.is-timer-bouncing,
+      #timer-display.is-timer-pulsing {
+        animation: none !important;
+        transform: none !important;
+      }
+
+      #timer-display.is-timer-pulsing::after {
+        display: none;
+        animation: none !important;
+      }
     }
 
     #timer-status {
@@ -1578,6 +1664,10 @@
     }
 
     html[data-immersive="true"] #timer-display {
+      --timer-pulse-scale: 1.07;
+      --timer-pulse-lift: -0.025em;
+      --timer-digit-scale: 1.045;
+      --timer-digit-lift: -0.04em;
       font-size: clamp(48px, calc(var(--ring-size) * 0.175), 240px);
     }
 
@@ -1666,7 +1756,9 @@
             <canvas id="ring-scene-canvas" aria-hidden="true"></canvas>
             <canvas id="ring-outer-canvas" aria-hidden="true"></canvas>
             <div class="ring-overlay">
-              <div id="timer-display" class="tabular">25:00</div>
+              <div id="timer-display" class="tabular" role="timer" aria-label="剩余 25:00">
+                <span class="timer-slot timer-digit" aria-hidden="true">2</span><span class="timer-slot timer-digit" aria-hidden="true">5</span><span class="timer-slot timer-colon" aria-hidden="true">:</span><span class="timer-slot timer-digit" aria-hidden="true">0</span><span class="timer-slot timer-digit" aria-hidden="true">0</span>
+              </div>
               <div id="timer-status">准备就绪</div>
             </div>
           </div>
@@ -2638,6 +2730,10 @@
         this.outerCanvas = document.getElementById('ring-outer-canvas');
         this.outerCtx = this.outerCanvas.getContext('2d');
         this.displayEl = document.getElementById('timer-display');
+        this.timerSlots = Array.from(this.displayEl.querySelectorAll('.timer-slot'));
+        this.timerDigits = Array.from(this.displayEl.querySelectorAll('.timer-digit'));
+        this.lastTimerState = null;
+        this.displayEl.addEventListener('animationend', event => this.handleDisplayAnimationEnd(event));
         this.statusEl = document.getElementById('timer-status');
         this.toggleBtn = document.getElementById('btn-timer-toggle');
       }
@@ -2873,17 +2969,67 @@
       statusLabel(status) {
         return { idle: '准备就绪', running: '进行中', paused: '已暂停', finished: '已完成' }[status] || '准备就绪';
       }
+      motionEnabled() {
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        return this.store.getState().settings.ringAnimationEnabled && !reduced;
+      }
+      clearDisplayAnimation() {
+        this.displayEl.classList.remove('is-timer-pulsing');
+        this.timerSlots.forEach(slot => slot.classList.remove('is-timer-bouncing'));
+      }
+      writeDisplayDigits(mm, ss) {
+        const chars = `${mm}${ss}`.split('');
+        const changed = [];
+        this.timerDigits.forEach((el, index) => {
+          if (el.textContent !== chars[index]) changed.push(index);
+          el.textContent = chars[index];
+        });
+        this.displayEl.setAttribute('aria-label', `剩余 ${mm}:${ss}`);
+        return changed;
+      }
+      handleDisplayAnimationEnd(event) {
+        if (event.target === this.displayEl) {
+          if (event.animationName === 'timer-heartbeat') this.displayEl.classList.remove('is-timer-pulsing');
+          return;
+        }
+        if (event.animationName === 'timer-slot-bounce' && event.target.classList.contains('timer-slot')) {
+          event.target.classList.remove('is-timer-bouncing');
+        }
+      }
+      playDisplayAnimation(sec, changed) {
+        this.clearDisplayAnimation();
+        // Removing and re-adding the animation classes in separate style recalcs
+        // guarantees every whole-second transition starts from the first keyframe.
+        void this.displayEl.offsetWidth;
+        if (sec <= 10) {
+          this.displayEl.classList.add('is-timer-pulsing');
+          return;
+        }
+        changed.forEach(index => this.timerDigits[index].classList.add('is-timer-bouncing'));
+      }
       syncDisplay(force) {
         const state = this.store.getState();
         const p = state.pomodoro;
         const total = this.totalMs();
         const remaining = p.status === 'running' && Number.isFinite(p.endAt) ? Math.max(0, p.endAt - Date.now()) : (p.status === 'idle' ? total : p.remainingMs);
         const sec = Math.ceil(remaining / 1000);
+        const previousTimerState = this.lastTimerState;
+        this.lastTimerState = { sec, phase: p.phase, status: p.status };
         if (!force && sec === this.lastDisplaySec) return;
         this.lastDisplaySec = sec;
         const mm = pad2(Math.floor(sec / 60));
         const ss = pad2(sec % 60);
-        this.displayEl.textContent = `${mm}:${ss}`;
+        const changed = this.writeDisplayDigits(mm, ss);
+        const countdownWindow = p.phase === 'focus' && p.status === 'running' && sec >= 1 && sec <= 30;
+        this.displayEl.classList.toggle('is-timer-final', countdownWindow && sec <= 10);
+        const advancedFocusSecond = !force && previousTimerState &&
+          previousTimerState.phase === 'focus' && previousTimerState.status === 'running' &&
+          p.phase === 'focus' && p.status === 'running' && sec < previousTimerState.sec;
+        if (advancedFocusSecond && countdownWindow && this.motionEnabled()) {
+          this.playDisplayAnimation(sec, changed);
+        } else if (!force || !countdownWindow || !this.motionEnabled()) {
+          this.clearDisplayAnimation();
+        }
         this.statusEl.textContent = `${PHASE_LABELS[p.phase]} · ${this.statusLabel(p.status)}`;
         this.toggleBtn.textContent = p.status === 'running' ? '暂停' : (p.status === 'paused' ? '继续' : (p.status === 'finished' ? '再来一次' : '开始'));
         document.title = p.status === 'running' ? `${mm}:${ss} ${PHASE_LABELS[p.phase]} · focus-ledger` : 'focus-ledger';
