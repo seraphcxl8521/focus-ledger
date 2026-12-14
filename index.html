@@ -428,9 +428,7 @@
 
     #timer-display.is-timer-final {
       color: var(--accent);
-      text-shadow: var(--timer-shadow),
-        0 0 0.26em rgba(var(--accent-rgb), 0.5),
-        0 0.025em 0.07em rgba(0, 0, 0, 0.24);
+      text-shadow: var(--timer-shadow);
     }
 
     #timer-display::after {
@@ -454,6 +452,9 @@
 
     #timer-display.is-timer-pulsing {
       animation: timer-heartbeat 0.38s cubic-bezier(0.2, 0.8, 0.2, 1.08) both;
+      text-shadow: var(--timer-shadow),
+        0 0 0.26em rgba(var(--accent-rgb), 0.5),
+        0 0.025em 0.07em rgba(0, 0, 0, 0.24);
     }
 
     #timer-display.is-timer-pulsing::after {
@@ -488,6 +489,11 @@
         transform: none !important;
       }
 
+      #timer-display.is-timer-pulsing {
+        text-shadow: var(--timer-shadow);
+      }
+
+      #timer-display::after,
       #timer-display.is-timer-pulsing::after {
         display: none;
         animation: none !important;
