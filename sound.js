@@ -540,17 +540,18 @@
     } catch {}
   }
 
+  // 层增益与音粒 peak 按 2026-12 实测标定：总线 RMS ≈ −39 dBFS、峰值 ≤ −24 dBFS（AnalyserNode 于 destination 前采样）。
   function buildAmbient(track, spec, startTime) {
     const ctx = track.ctx;
     if (track.theme === 'fire') {
       const pulse = registerNode(track, ctx.createGain());
-      pulse.gain.setValueAtTime(0.085, startTime);
+      pulse.gain.setValueAtTime(0.59, startTime);
       pulse.connect(track.gain);
       addOscillator(track, { type: 'sine', freq: midiToFreq(38), gain: 0.095, cutoff: 220, dest: pulse, startTime });
       addOscillator(track, { type: 'triangle', freq: midiToFreq(38), gain: 0.032, cutoff: 220, detune: 5, dest: pulse, startTime });
       addOscillator(track, { type: 'sine', freq: midiToFreq(50), gain: 0.016, cutoff: 360, dest: pulse, startTime });
-      addLfo(track, pulse.gain, 1.1, 0.022, startTime);
-      addNoise(track, { filterType: 'bandpass', frequency: 350, q: 0.75, gain: 0.018, startTime });
+      addLfo(track, pulse.gain, 1.1, 0.15, startTime);
+      addNoise(track, { filterType: 'bandpass', frequency: 350, q: 0.75, gain: 0.13, startTime });
       return;
     }
 
@@ -563,13 +564,13 @@
       addLfo(track, padFilter.frequency, 0.07, 320, startTime);
 
       const low = registerNode(track, ctx.createGain());
-      low.gain.setValueAtTime(0.04, startTime);
+      low.gain.setValueAtTime(0.46, startTime);
       low.connect(padFilter);
       const high = registerNode(track, ctx.createGain());
-      high.gain.setValueAtTime(0.04, startTime);
+      high.gain.setValueAtTime(0.46, startTime);
       high.connect(padFilter);
-      addLfo(track, low.gain, 0.1, 0.034, startTime);
-      addLfo(track, high.gain, 0.1, -0.034, startTime);
+      addLfo(track, low.gain, 0.1, 0.39, startTime);
+      addLfo(track, high.gain, 0.1, -0.39, startTime);
 
       addOscillator(track, { type: 'sine', freq: midiToFreq(53), gain: 0.07, detune: 4, dest: low, startTime });
       addOscillator(track, { type: 'triangle', freq: midiToFreq(60), gain: 0.033, detune: -4, dest: low, startTime });
@@ -580,17 +581,17 @@
 
     if (track.theme === 'desert') {
       const bed = registerNode(track, ctx.createGain());
-      bed.gain.setValueAtTime(0.07, startTime);
+      bed.gain.setValueAtTime(0.60, startTime);
       bed.connect(track.gain);
       addOscillator(track, { type: 'sine', freq: midiToFreq(38), gain: 0.09, cutoff: 280, dest: bed, startTime });
       addOscillator(track, { type: 'sine', freq: midiToFreq(45), gain: 0.06, cutoff: 280, detune: 3, dest: bed, startTime });
-      const wind = addNoise(track, { filterType: 'bandpass', frequency: 900, q: 1.4, gain: 0.022, startTime });
+      const wind = addNoise(track, { filterType: 'bandpass', frequency: 900, q: 1.4, gain: 0.18, startTime });
       addLfo(track, wind.filter.frequency, 0.11, 280, startTime);
       return;
     }
 
     if (track.theme === 'forest') {
-      const leaves = addNoise(track, { filterType: 'highpass', frequency: 1600, q: 0.5, gain: 0.009, startTime });
+      const leaves = addNoise(track, { filterType: 'highpass', frequency: 1600, q: 0.5, gain: 0.05, startTime });
       const rustle = registerNode(track, ctx.createBiquadFilter());
       rustle.type = 'bandpass';
       rustle.frequency.setValueAtTime(2200, startTime);
@@ -601,15 +602,15 @@
       rustle.connect(leaves.gain);
       leaves.gain.connect(track.gain);
       addLfo(track, rustle.frequency, 0.15, 420, startTime);
-      addOscillator(track, { type: 'sine', freq: midiToFreq(55), gain: 0.014, cutoff: 900, startTime });
+      addOscillator(track, { type: 'sine', freq: midiToFreq(55), gain: 0.08, cutoff: 900, startTime });
       return;
     }
 
     if (track.theme === 'mist') {
       const pad = registerNode(track, ctx.createGain());
-      pad.gain.setValueAtTime(0.042, startTime);
+      pad.gain.setValueAtTime(0.56, startTime);
       pad.connect(track.gain);
-      addLfo(track, pad.gain, 0.05, 0.012, startTime);
+      addLfo(track, pad.gain, 0.05, 0.16, startTime);
       addOscillator(track, { type: 'sine', freq: midiToFreq(48), gain: 0.08, detune: -5, cutoff: 520, dest: pad, startTime });
       addOscillator(track, { type: 'triangle', freq: midiToFreq(55), gain: 0.055, detune: 4, cutoff: 520, dest: pad, startTime });
       addOscillator(track, { type: 'sine', freq: midiToFreq(62), gain: 0.045, detune: -3, cutoff: 520, dest: pad, startTime });
@@ -618,12 +619,12 @@
     }
 
     if (track.theme === 'deepblue') {
-      const tide = addNoise(track, { filterType: 'lowpass', frequency: 400, q: 0.5, gain: 0.026, startTime });
+      const tide = addNoise(track, { filterType: 'lowpass', frequency: 400, q: 0.5, gain: 0.21, startTime });
       addLfo(track, tide.filter.frequency, 0.083, 220, startTime);
       const sub = registerNode(track, ctx.createGain());
-      sub.gain.setValueAtTime(0.075, startTime);
+      sub.gain.setValueAtTime(0.60, startTime);
       sub.connect(track.gain);
-      addLfo(track, sub.gain, 0.083, 0.028, startTime);
+      addLfo(track, sub.gain, 0.083, 0.22, startTime);
       addOscillator(track, { type: 'sine', freq: midiToFreq(33), gain: 0.07, cutoff: 200, dest: sub, startTime });
       addOscillator(track, { type: 'sine', freq: midiToFreq(45), gain: 0.042, cutoff: 220, detune: -3, dest: sub, startTime });
       return;
@@ -631,12 +632,12 @@
 
     if (track.theme === 'lavender') {
       const bed = registerNode(track, ctx.createGain());
-      bed.gain.setValueAtTime(0.055, startTime);
+      bed.gain.setValueAtTime(0.72, startTime);
       bed.connect(track.gain);
-      addLfo(track, bed.gain, 0.533, 0.009, startTime);
+      addLfo(track, bed.gain, 0.533, 0.10, startTime);
       addOscillator(track, { type: 'sine', freq: midiToFreq(51), gain: 0.075, cutoff: 480, dest: bed, startTime });
       addOscillator(track, { type: 'triangle', freq: midiToFreq(48), gain: 0.045, cutoff: 480, detune: 3, dest: bed, startTime });
-      addLfo(track, bed.gain, 0.178, 0.014, startTime);
+      addLfo(track, bed.gain, 0.178, 0.11, startTime);
     }
   }
 
@@ -646,7 +647,7 @@
       if (step === 0 || step === 3 || step === 8 || step === 11) {
         playTone(track, {
           freq: midiToFreq(38), type: 'sine', when, attack: 0.045, duration: 0.5,
-          peak: 0.07, cutoffStart: 190, cutoffEnd: 150
+          peak: 0.24, cutoffStart: 190, cutoffEnd: 150
         });
       }
       const sparks = [
@@ -660,7 +661,7 @@
         const lift = bar % 2 === 0 ? 0 : 2;
         playTone(track, {
           freq: midiToFreq(spark.from + lift), type: 'sine', when, attack: 0.018, duration: 0.35,
-          peak: 0.028, glideTo: midiToFreq(spark.to + lift), glideSec: 0.26,
+          peak: 0.10, glideTo: midiToFreq(spark.to + lift), glideSec: 0.26,
           cutoffStart: 1800, cutoffEnd: 900, partials: [{ ratio: 2, gain: 0.08 }]
         });
       }
@@ -677,12 +678,12 @@
         const pair = pairs[(step + bar) % pairs.length];
         playTone(track, {
           freq: midiToFreq(pair[0]), type: 'sine', when, attack: 0.6, duration: 3.6,
-          peak: 0.02, cutoffStart: 1250, cutoffEnd: 720,
+          peak: 0.11, cutoffStart: 1250, cutoffEnd: 720,
           partials: [{ ratio: 2, gain: 0.08 }]
         });
         playTone(track, {
           freq: midiToFreq(pair[1]), type: 'triangle', when: when + 0.08, attack: 0.75, duration: 3.3,
-          peak: 0.012, cutoffStart: 1100, cutoffEnd: 600
+          peak: 0.067, cutoffStart: 1100, cutoffEnd: 600
         });
       }
       return;
@@ -690,15 +691,15 @@
 
     if (track.theme === 'desert') {
       const pattern = {
-        0: [50, 0.06],
-        2: [54, 0.03],
-        3: [55, 0.025],
-        6: [57, 0.045],
-        8: [60, 0.05],
-        10: [58, 0.032],
-        11: [55, 0.026],
-        12: [54, 0.042],
-        14: [50, 0.038]
+        0: [50, 0.25],
+        2: [54, 0.13],
+        3: [55, 0.10],
+        6: [57, 0.18],
+        8: [60, 0.21],
+        10: [58, 0.13],
+        11: [55, 0.11],
+        12: [54, 0.17],
+        14: [50, 0.16]
       };
       const hit = pattern[step];
       if (hit) {
@@ -716,7 +717,7 @@
       if (mallets[step]) {
         playTone(track, {
           freq: midiToFreq(mallets[step] + (bar % 2 === 1 ? -2 : 0)), type: 'sine', when,
-          attack: 0.012, duration: 0.45, peak: 0.034,
+          attack: 0.012, duration: 0.45, peak: 0.09,
           cutoffStart: 2300, cutoffEnd: 1050,
           partials: [{ ratio: 3, gain: 0.12 }, { ratio: 2, gain: 0.04 }]
         });
@@ -724,7 +725,7 @@
       if (step === 4 && bar % 2 === 0) {
         playTone(track, {
           freq: midiToFreq(bar % 4 === 0 ? 74 : 76), type: 'sine', when,
-          attack: 0.25, duration: 1.6, peak: 0.025,
+          attack: 0.25, duration: 1.6, peak: 0.07,
           cutoffStart: 1700, cutoffEnd: 1200,
           vibratoRate: 4.5, vibratoDepth: 1.4,
           partials: [{ ratio: 2, gain: 0.05 }]
@@ -738,7 +739,7 @@
       if (drops[step]) {
         playTone(track, {
           freq: midiToFreq(drops[step]), type: 'sine', when,
-          attack: 0.012, duration: 0.75, peak: 0.026,
+          attack: 0.012, duration: 0.75, peak: 0.17,
           glideTo: midiToFreq(drops[step] + 1.5), glideSec: 0.035,
           cutoffStart: 3000, cutoffEnd: 1800,
           partials: [{ ratio: 2, gain: 0.035 }]
@@ -753,7 +754,7 @@
         const glide = glides[step];
         playTone(track, {
           freq: midiToFreq(glide[0]), type: 'sine', when,
-          attack: 0.22, duration: 1.8, peak: 0.026,
+          attack: 0.22, duration: 1.8, peak: 0.10,
           glideTo: midiToFreq(glide[1]), glideSec: 0.45,
           cutoffStart: 1300, cutoffEnd: 650,
           partials: [{ ratio: 2, gain: 0.06, type: 'triangle' }]
@@ -767,7 +768,7 @@
       if (pattern[step]) {
         playTone(track, {
           freq: midiToFreq(pattern[step]), type: 'sine', when,
-          attack: 0.012, duration: 1.1, peak: 0.027,
+          attack: 0.012, duration: 1.1, peak: 0.15,
           cutoffStart: 2200, cutoffEnd: 1100, cutoffSec: 0.4,
           partials: [{ ratio: 2, gain: 0.18 }, { ratio: 3, gain: 0.05 }]
         });
