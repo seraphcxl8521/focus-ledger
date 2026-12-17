@@ -498,6 +498,11 @@
         display: none;
         animation: none !important;
       }
+
+      .ledger-stat strong.is-bouncing {
+        animation: none !important;
+        transform: none !important;
+      }
     }
 
     #timer-status {
@@ -1068,13 +1073,27 @@
     }
 
     .ledger-stat strong {
+      display: inline-block;
       font-size: 14px;
       font-weight: 650;
       color: var(--text-primary);
+      transform-origin: center bottom;
     }
 
     .ledger-stat.is-income strong {
       color: var(--color-income);
+    }
+
+    .ledger-stat strong.is-bouncing {
+      animation: ledger-total-bounce 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+      will-change: transform;
+    }
+
+    @keyframes ledger-total-bounce {
+      0% { transform: translateY(0) scale(1); }
+      32% { transform: translateY(-4px) scale(1.12); }
+      65% { transform: translateY(1px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
     }
 
     .ratio-wrap {
@@ -1872,7 +1891,11 @@
           </div>
         </div>
 
-        <div id="ledger-summary" class="ledger-summary tabular"></div>
+        <div id="ledger-summary" class="ledger-summary tabular">
+          <span class="ledger-stat">支 <strong data-ledger-stat="expense">¥0.00</strong></span>
+          <span class="ledger-stat is-income">收 <strong data-ledger-stat="income">¥0.00</strong></span>
+          <span class="ledger-stat">余 <strong data-ledger-stat="balance">¥0.00</strong></span>
+        </div>
 
         <div class="ratio-wrap">
           <div id="ledger-ratio-bar" class="ratio-bar"></div>
@@ -4072,22 +4095,44 @@
       return list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     }
 
+    function getScopedLedgerEntries(state) {
+      const ui = state.ui;
+      return ui.ledgerScope === 'day'
+        ? state.ledger.filter(e => e.date === ui.selectedDate)
+        : state.ledger.filter(e => e.date.startsWith(ui.calendarMonth));
+    }
+
+    function clearLedgerSummaryBounce() {
+      $('ledger-summary').querySelectorAll('strong.is-bouncing')
+        .forEach(el => el.classList.remove('is-bouncing'));
+    }
+
+    function triggerLedgerSummaryBounce(changedKeys) {
+      if (!changedKeys.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const summary = $('ledger-summary');
+      clearLedgerSummaryBounce();
+      void summary.offsetWidth;
+      changedKeys.forEach(key => {
+        const el = summary.querySelector(`strong[data-ledger-stat="${key}"]`);
+        if (el) el.classList.add('is-bouncing');
+      });
+    }
+
     function renderLedger(state, viewCtx) {
       const ui = state.ui;
+      clearLedgerSummaryBounce();
       $('ledger-title').textContent = ui.ledgerScope === 'day' ? `记账 · ${shortDateLabel(ui.selectedDate)}` : `记账 · ${monthLabel(ui.calendarMonth)}`;
       document.querySelectorAll('[data-ledger-scope]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.ledgerScope === ui.ledgerScope));
       document.querySelectorAll('[data-ledger-date-mode]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.ledgerDateMode === ui.ledgerDraftDateMode));
       $('btn-ledger-custom-date').textContent = ui.ledgerDraftDateMode === 'custom' ? ui.ledgerDraftCustomDate.slice(5) : '选日期';
       $('ledger-custom-date-input').value = ui.ledgerDraftCustomDate;
 
-      const scopedAll = ui.ledgerScope === 'day'
-        ? state.ledger.filter(e => e.date === ui.selectedDate)
-        : state.ledger.filter(e => e.date.startsWith(ui.calendarMonth));
-      const stats = getLedgerStats(scopedAll);
-      $('ledger-summary').innerHTML = `
-        <span class="ledger-stat">支 <strong>${formatCents(stats.expense)}</strong></span>
-        <span class="ledger-stat is-income">收 <strong>${formatCents(stats.income)}</strong></span>
-        <span class="ledger-stat">余 <strong>${formatCents(stats.balance)}</strong></span>`;
+      const stats = getLedgerStats(getScopedLedgerEntries(state));
+      const summary = $('ledger-summary');
+      summary.querySelector('strong[data-ledger-stat="expense"]').textContent = formatCents(stats.expense);
+      summary.querySelector('strong[data-ledger-stat="income"]').textContent = formatCents(stats.income);
+      summary.querySelector('strong[data-ledger-stat="balance"]').textContent = formatCents(stats.balance);
 
       const bar = $('ledger-ratio-bar');
       const legend = $('ledger-ratio-legend');
@@ -4545,6 +4590,11 @@
         const btn = e.target.closest('[data-ledger-scope]');
         if (btn) store.setLedgerUi({ ledgerScope: btn.dataset.ledgerScope });
       });
+      $('ledger-summary').addEventListener('animationend', e => {
+        if (e.animationName === 'ledger-total-bounce' && e.target.matches('strong[data-ledger-stat]')) {
+          e.target.classList.remove('is-bouncing');
+        }
+      });
       $('btn-ledger-type').addEventListener('click', () => {
         ctx.ledgerDraftType = ctx.ledgerDraftType === 'expense' ? 'income' : 'expense';
         renderLedger(store.getState(), ctx);
@@ -4555,6 +4605,7 @@
         const amountCents = parseAmountToCents(amountInput.value);
         if (amountCents === null) { showToast('金额需为正数，最多两位小数'); amountInput.focus(); return; }
         const type = ctx.ledgerDraftType;
+        const prevStats = getLedgerStats(getScopedLedgerEntries(store.getState()));
         const entry = store.addLedgerEntry({
           type,
           amountCents,
@@ -4563,6 +4614,12 @@
           date: resolveLedgerDraftDate(store.getState().ui)
         });
         if (entry) {
+          const nextStats = getLedgerStats(getScopedLedgerEntries(store.getState()));
+          const changedKeys = [];
+          if (nextStats.expense !== prevStats.expense) changedKeys.push('expense');
+          if (nextStats.income !== prevStats.income) changedKeys.push('income');
+          if (nextStats.balance !== prevStats.balance) changedKeys.push('balance');
+          if (changedKeys.length) triggerLedgerSummaryBounce(changedKeys);
           amountInput.value = '';
           $('ledger-note').value = '';
           amountInput.focus();
