@@ -10,7 +10,7 @@ One file per user-facing feature, in the order a user meets them on the board. R
 | 日历（翻月、选日联动、三通道标记） | 右上卡片 | [calendar.md](calendar.md) |
 | Markdown 导出（按日期范围导出待办与流水） | 日历顶栏「导出」 | [export.md](export.md) |
 
-Not mapped yet: 沉浸全屏、主题/明暗切换、设置里的 JSON 备份与清空、提示音。 Add a file here when you need one of them driven as a proof.
+Not mapped yet: 设置里的 JSON 备份与清空、提示音。 沉浸全屏、配乐（Issue #12）与主题/明暗切换已纳入 [pomodoro.md](pomodoro.md) 的验收映射。 Add a file here when you need one of the remaining surfaces driven as a proof.
 
 Shared rules for every journey:
 

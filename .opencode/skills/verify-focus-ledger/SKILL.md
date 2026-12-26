@@ -62,6 +62,9 @@ Stable handles:
 | `#ledger-form` + `#ledger-amount` `#ledger-category` `#ledger-note` | 新增流水 |
 | `#btn-ledger-type` | 支出 / 收入切换 |
 | `[data-action="ledger-filter"]`、`#ledger-summary`、`#ledger-ratio-bar` | 筛选 / 汇总 / 占比条 |
+| `#btn-immersive-enter` / `#btn-immersive-exit`、`html[data-immersive="true"]` | 进入 / 退出沉浸全屏与沉浸态根标记 |
+| `#btn-music-immersive` / `#toggle-music` | 沉浸右上角配乐静音键 / 设置页配乐开关（均读写 `settings.musicEnabled`，`aria-pressed` 与 `aria-checked` 同步） |
+| `#btn-palette-immersive` / `#btn-theme-immersive` | 沉浸态切换主题 / 明暗基底 |
 | `[data-action="select-date"][data-date="YYYY-MM-DD"]` | 日历格 |
 | `#btn-cal-prev` / `#btn-cal-next` / `#btn-cal-today` / `#cal-month-label` | 翻月 / 回今天 / 月份标题 |
 | `#btn-cal-export` → `#export-modal` → `#btn-export-tasks-md` / `#btn-export-ledger-md` | Markdown 导出 |
@@ -85,7 +88,7 @@ Write each proof to `verification/evidence/<feature>-<YYYYMMDD-HHMMSS>/` in the 
 
 Proof standards: drive the controls a user clicks, and assert both what the user sees (`#timer-status`, list rows, calendar dots) and the stored side effect (`tasks`, `ledger`, `pomodoro.sessions`). A screenshot alone is not proof. Never reach into app internals — the module scope exposes nothing. `localStorage` is for reset and seeding, never for faking the behavior under test.
 
-`sound.js` cannot be proven by listening: assert `typeof window.FocusSound?.playStart === 'function'` and check `tools.playwright.browser_console_messages` for anything other than the permanent `favicon.ico` 404 (the repo ships no favicon, so that error is always there).
+`sound.js` cannot be proven by listening: assert `typeof window.FocusSound?.playStart === 'function'`, assert `window.FocusSound.getMusicState()` returns `{ playing, theme }` and matches the expected soundtrack state, and check `tools.playwright.browser_console_messages` for anything other than the permanent `favicon.ico` 404 (the repo ships no favicon, so that error is always there). `FocusSound` exposes `unlock`, `playStart`, `playFinish`, `startMusic`, `switchMusic`, `stopMusic`, `getMusicState`; use `getMusicState()` for music assertions, not listening.
 
 ## Cleanup
 

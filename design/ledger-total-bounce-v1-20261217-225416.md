@@ -33,7 +33,7 @@
   2. 调用 `store.addLedgerEntry(...)`（[index.html](index.html)），校验通过后 push 新流水并**同步**调用 `this.commit(['ledger', 'calendar'])`。
   3. `Store.commit`（[index.html](index.html)）持久化后同步触发 `store.subscribe`（[index.html](index.html)）→ `renderDirty`（[index.html](index.html)）→ `renderLedger`。
   4. `store.addLedgerEntry` 返回 `entry` 回到 `submit` 回调，此时 `#ledger-summary` 已渲染为最新最终值。
-- **既有动效参考**：倒计时最后 30 秒跳动（[design/issue-8-focus-countdown-bounce-v1-20261214-172054.md](design/issue-8-focus-countdown-bounce-v1-20261214-172054.md)）在 [index.html](index.html) 与 `TimerEngine.playDisplayAnimation` / `handleDisplayAnimationEnd`（[index.html](index.html)）采用了「纯 CSS `transform` 关键帧 + 固定 DOM 节点 + 移除 class 后强制 reflow 重加 + `animationend` 清理 + JS/CSS 双重 `prefers-reduced-motion`」模式，本次保持同构风格。
+- **既有动效参考**：倒计时最后 30 秒跳动（[spec/focus-ledger-plan-v2.4.md](../spec/focus-ledger-plan-v2.4.md)）在 [index.html](index.html) 与 `TimerEngine.playDisplayAnimation` / `handleDisplayAnimationEnd`（[index.html](index.html)）采用了「纯 CSS `transform` 关键帧 + 固定 DOM 节点 + 移除 class 后强制 reflow 重加 + `animationend` 清理 + JS/CSS 双重 `prefers-reduced-motion`」模式，本次保持同构风格。
 
 ---
 
