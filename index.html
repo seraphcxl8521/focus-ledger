@@ -170,9 +170,12 @@
       gap: 8px;
     }
 
+    /* Button optical padding: padding = target visible whitespace - glyph built-in whitespace
+       (12px/1.45 CJK: ~3.3px top, ~2.9px bottom, ~0.5px side; 13px: ~3.7 top, ~3.0 bottom).
+       Resulting visible margins: primary/top ~10/15px, chips ~6.4/11.5px, filters ~5/8px. */
     .top-btn {
       height: 32px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-card);
@@ -299,10 +302,13 @@
 
     .seg-btn {
       height: 24px;
-      padding: 0 9px;
+      padding: 0 11px;
       border-radius: 6px;
       font-size: 12px;
       color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
@@ -320,7 +326,7 @@
 
     .chip-btn {
       height: 24px;
-      padding: 0 9px;
+      padding: 0 10.5px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-subtle);
@@ -348,7 +354,7 @@
     /* Card 1: Pomodoro */
     .preset-btn {
       height: 28px;
-      padding: 0 10px;
+      padding: 0 12px;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-subtle);
@@ -357,7 +363,7 @@
       font-weight: 500;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -544,8 +550,7 @@
 
     .btn-primary {
       height: 32px;
-      min-width: 96px;
-      padding: 0 18px;
+      padding: 0 15px;
       border-radius: 999px;
       background: var(--accent);
       color: var(--text-on-accent);
@@ -824,12 +829,15 @@
 
     .btn-submit {
       height: 30px;
-      padding: 0 12px;
+      padding: 0 12.5px;
       border-radius: 8px;
       background: var(--accent);
       color: var(--text-on-accent);
       font-size: 12px;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
       transition: opacity 0.15s ease;
     }
@@ -882,8 +890,11 @@
     .filter-tab {
       font-size: 12px;
       color: var(--text-muted);
-      padding: 2px 6px;
+      padding: 2.3px 7.5px;
       border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -900,8 +911,11 @@
     .link-muted-btn {
       font-size: 12px;
       color: var(--text-muted);
-      padding: 2px 4px;
+      padding: 2.3px 7px;
       border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .link-muted-btn:hover {
@@ -1161,13 +1175,16 @@
 
     .type-toggle-btn {
       height: 30px;
-      padding: 0 8px;
+      padding: 0 12.5px;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-subtle);
       color: var(--accent);
       font-size: 12px;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
@@ -1377,7 +1394,7 @@
 
     .btn-outline {
       height: 32px;
-      padding: 0 12px;
+      padding: 0 12.5px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
@@ -1396,13 +1413,16 @@
 
     .btn-danger {
       height: 32px;
-      padding: 0 12px;
+      padding: 0 12.5px;
       border-radius: 8px;
       border: 1px solid rgba(194, 59, 59, 0.35);
       background: rgba(194, 59, 59, 0.08);
       color: var(--color-danger);
       font-size: 12px;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-danger:hover {
@@ -1581,7 +1601,7 @@
     /* Immersive Focus Mode & Sound Preview Controls */
     .btn-immersive-enter {
       height: 32px;
-      padding: 0 11px;
+      padding: 0 12.5px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-subtle);
@@ -1616,7 +1636,7 @@
 
     .btn-outline.btn-sm {
       height: 26px;
-      padding: 0 10px;
+      padding: 0 11px;
       font-size: 12px;
     }
 
